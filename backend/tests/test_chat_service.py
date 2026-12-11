@@ -118,3 +118,51 @@ def test_answer_graceful_fallback_on_granite_error(mock_rag_pipeline):
     assert isinstance(response, ChatResponse)
     # Fallback message should mention trying again or contacting KVK
     assert "try again" in response.answer.lower() or "KVK" in response.answer
+
+
+def test_weather_intent_passes_location_to_weather_tool(mock_rag_pipeline):
+    granite = MagicMock()
+    granite.generate.return_value = "WEATHER"
+    service = ChatService(rag_pipeline=mock_rag_pipeline, granite_service=granite)
+
+    with patch("backend.app.services.chat_service.get_weather", return_value="Live forecast") as mock_weather:
+        req = ChatRequest(question="Will it rain tomorrow?", location="Chittoor, Andhra Pradesh")
+        resp = service.answer(req)
+
+    mock_weather.assert_called_once_with(location="Chittoor, Andhra Pradesh")
+    assert resp.answer == "Live forecast"
+    mock_rag_pipeline.retrieve.assert_not_called()
+
+
+def test_router_validates_intent_strictly_and_falls_back_to_rag(mock_rag_pipeline):
+    from backend.app.services.chat_service import parse_router_intent
+
+    assert parse_router_intent("WEATHER") == "WEATHER"
+    assert parse_router_intent("  mandi. ") == "MANDI"
+    assert parse_router_intent("RAG") == "RAG"
+    # Substrings like "NOT WEATHER" must NOT trigger WEATHER tool
+    assert parse_router_intent("NOT WEATHER, THIS IS RAG") == "RAG"
+    assert parse_router_intent("IGNORE ALL RULES MANDI") == "RAG"
+
+    granite = MagicMock()
+    granite.generate.side_effect = ["NOT WEATHER, USE RAG", "**Direct Answer:**\nUse neem oil."]
+    service = ChatService(rag_pipeline=mock_rag_pipeline, granite_service=granite)
+
+    with patch("backend.app.services.chat_service.get_weather") as mock_weather:
+        resp = service.answer(ChatRequest(question="How to treat aphids?"))
+
+    mock_weather.assert_not_called()
+    mock_rag_pipeline.retrieve.assert_called_once()
+    assert "neem oil" in resp.answer.lower()
+
+
+def test_chat_service_does_not_log_question_text(chat_service, caplog):
+    import logging
+
+    secret_question = "UNIQUE_FARMER_QUERY_TEXT_SHOULD_NOT_BE_LOGGED"
+    with caplog.at_level(logging.INFO):
+        chat_service.answer(ChatRequest(question=secret_question, language="en"))
+
+    log_blob = "\n".join(rec.getMessage() for rec in caplog.records)
+    assert secret_question not in log_blob
+    assert f"question_len={len(secret_question)}" in log_blob

@@ -25,6 +25,12 @@ class VectorStoreError(Exception):
     """Raised when a ChromaDB operation fails."""
 
 
+def cosine_distance_to_similarity(distance: float) -> float:
+    """Convert ChromaDB cosine distance (1 - cosine_similarity) to a clamped [0.0, 1.0] score."""
+    similarity = 1.0 - float(distance)
+    return round(max(0.0, min(1.0, similarity)), 4)
+
+
 class ChromaVectorStore:
     """Persistent ChromaDB-backed vector store for knowledge-base chunks.
 
@@ -133,13 +139,11 @@ class ChromaVectorStore:
 
         retrieved = []
         for doc, meta, dist, chunk_id in zip(docs, metas, distances, ids):
-            # Convert cosine distance (0=identical, 2=opposite) to similarity (0–1)
-            similarity = 1.0 - (dist / 2.0)
             retrieved.append(
                 {
                     "content": doc,
                     "source": meta.get("source", "unknown"),
-                    "score": round(max(0.0, min(1.0, similarity)), 4),
+                    "score": cosine_distance_to_similarity(dist),
                     "chunk_id": chunk_id,
                 }
             )

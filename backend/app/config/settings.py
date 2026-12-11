@@ -11,10 +11,14 @@ Usage:
 
 from __future__ import annotations
 
+import json
+import logging
 from typing import List
 
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+_std_logger = logging.getLogger(__name__)
 
 
 class Settings(BaseSettings):
@@ -95,10 +99,50 @@ class Settings(BaseSettings):
         default="INFO",
         description="Python logging level: DEBUG | INFO | WARNING | ERROR",
     )
+    REQUIRE_AUTH: bool = Field(
+        default=False,
+        description="Require a valid Firebase ID token on protected endpoints such as /api/v1/chat.",
+    )
+    RATE_LIMIT_REQUESTS: int = Field(
+        default=20,
+        ge=1,
+        description="Maximum number of /chat requests allowed per sliding window.",
+    )
+    RATE_LIMIT_WINDOW_SECONDS: int = Field(
+        default=600,
+        ge=1,
+        description="Sliding window duration in seconds for /chat rate limiting (default 600 = 10 minutes).",
+    )
     CORS_ORIGINS: List[str] = Field(
-        default=["*"],
+        default=[
+            "http://localhost:3000",
+            "http://127.0.0.1:5500",
+            "http://localhost:5500",
+            "http://localhost:8000",
+            "http://127.0.0.1:8000",
+        ],
         description="Allowed CORS origins for the frontend. Accepts a JSON array or comma-separated string.",
     )
+
+    @field_validator("CORS_ORIGINS", mode="before")
+    @classmethod
+    def _parse_cors_origins(cls, value: object) -> object:
+        if isinstance(value, str):
+            stripped = value.strip()
+            if not stripped:
+                return []
+            if stripped.startswith("["):
+                return json.loads(stripped)
+            return [origin.strip() for origin in stripped.split(",") if origin.strip()]
+        return value
+
+    @model_validator(mode="after")
+    def _warn_on_wildcard_cors(self) -> "Settings":
+        if "*" in self.CORS_ORIGINS:
+            _std_logger.warning(
+                "CORS_ORIGINS contains wildcard '*' — restrict CORS_ORIGINS to explicit frontend origins in production."
+            )
+        return self
 
     # ------------------------------------------------------------------
     # Firebase Web Client Configuration (Served to frontend dynamically)

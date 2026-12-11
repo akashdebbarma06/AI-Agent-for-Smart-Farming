@@ -11,10 +11,13 @@ from __future__ import annotations
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi.concurrency import run_in_threadpool
 
 from backend.app.auth.firebase_auth import get_current_user
+from backend.app.config.settings import settings
 from backend.app.models.chat import ChatRequest, ChatResponse
 from backend.app.utils.logger import get_logger
+from backend.app.utils.rate_limiter import SlidingWindowRateLimiter
 
 logger = get_logger(__name__)
 
@@ -49,7 +52,36 @@ async def chat(
     """
     chat_service = request.app.state.chat_service
 
-    user_id = current_user.get("uid", "anonymous") if current_user else "anonymous"
+    uid = current_user.get("uid") if current_user else None
+    if uid:
+        rate_key = f"user:{uid}"
+        user_id = uid
+    else:
+        client_ip = request.client.host if request.client else "unknown"
+        rate_key = f"ip:{client_ip}"
+        user_id = "anonymous"
+
+    rate_limiter = getattr(request.app.state, "rate_limiter", None)
+    if rate_limiter is None:
+        rate_limiter = SlidingWindowRateLimiter(
+            max_requests=settings.RATE_LIMIT_REQUESTS,
+            window_seconds=settings.RATE_LIMIT_WINDOW_SECONDS,
+        )
+        request.app.state.rate_limiter = rate_limiter
+
+    allowed, retry_after = rate_limiter.check(rate_key)
+    if not allowed:
+        logger.warning(
+            "Rate limit exceeded for %s (retry_after=%ds)",
+            rate_key,
+            retry_after,
+        )
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Rate limit exceeded. Please try again later.",
+            headers={"Retry-After": str(retry_after)},
+        )
+
     logger.info(
         "POST /chat — question length=%d, language=%s, user=%s",
         len(request_body.question),
@@ -58,7 +90,7 @@ async def chat(
     )
 
     try:
-        response = chat_service.answer(request_body)
+        response = await run_in_threadpool(chat_service.answer, request_body)
     except Exception as exc:  # noqa: BLE001
         # Catch unexpected errors so the API never returns a 500 with a raw traceback
         logger.exception("Unexpected error in chat handler: %s", exc)

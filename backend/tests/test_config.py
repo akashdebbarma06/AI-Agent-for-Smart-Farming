@@ -58,3 +58,69 @@ def test_watsonx_api_key_value_returns_plain_string():
     # SecretStr repr is "**********"; we must get the actual value
     assert raw == "test-api-key-not-real"
     assert "**" not in raw
+
+
+def test_default_cors_origins_are_localhost_only():
+    """Default CORS_ORIGINS must only allow localhost/127.0.0.1 origins, never '*'."""
+    from backend.app.config.settings import Settings
+
+    s = Settings(_env_file=None)
+    assert "*" not in s.CORS_ORIGINS
+    assert all(
+        origin.startswith("http://localhost:") or origin.startswith("http://127.0.0.1:")
+        for origin in s.CORS_ORIGINS
+    )
+
+
+def test_wildcard_cors_logs_warning(caplog):
+    """Configuring '*' in CORS_ORIGINS must log a warning."""
+    import logging
+    from backend.app.config.settings import Settings
+    from backend.app import main as main_module
+
+    with caplog.at_level(logging.WARNING):
+        s = Settings(_env_file=None, CORS_ORIGINS=["*"])
+    assert any("wildcard '*'" in rec.message for rec in caplog.records)
+
+    caplog.clear()
+    orig_settings = main_module.settings
+    try:
+        main_module.settings = s
+        with caplog.at_level(logging.WARNING):
+            app = main_module.create_app()
+    finally:
+        main_module.settings = orig_settings
+
+    assert any("wildcard '*'" in rec.message for rec in caplog.records)
+    cors_mw = next(m for m in app.user_middleware if m.cls.__name__ == "CORSMiddleware")
+    assert cors_mw.kwargs.get("allow_credentials") is False
+
+
+def test_cors_allow_credentials_is_false_and_render_yaml_has_no_wildcard():
+    """App CORS must disable credentials and render.yaml must not ship wildcard '*'."""
+    from pathlib import Path
+    from fastapi.testclient import TestClient
+    from backend.app.config.settings import Settings
+    from backend.app import main as main_module
+
+    orig_settings = main_module.settings
+    try:
+        main_module.settings = Settings(_env_file=None, CORS_ORIGINS=["http://localhost:3000"])
+        app = main_module.create_app()
+    finally:
+        main_module.settings = orig_settings
+
+    client = TestClient(app)
+    resp = client.options(
+        "/api/v1/health",
+        headers={
+            "Origin": "http://localhost:3000",
+            "Access-Control-Request-Method": "GET",
+        },
+    )
+    assert resp.headers.get("access-control-allow-origin") == "http://localhost:3000"
+    assert "access-control-allow-credentials" not in resp.headers
+
+    render_yaml = (Path(__file__).resolve().parents[2] / "render.yaml").read_text(encoding="utf-8")
+    assert '["*"]' not in render_yaml
+    assert "'*'" not in render_yaml
