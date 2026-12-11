@@ -20,11 +20,134 @@ from typing import AsyncGenerator
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from starlette.datastructures import MutableHeaders
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from backend.app.config.settings import settings
 from backend.app.utils.logger import get_logger
+from backend.app.utils.rate_limiter import SlidingWindowRateLimiter
 
 logger = get_logger(__name__)
+
+MAX_REQUEST_BODY_BYTES = 16 * 1024  # 16 KB
+
+
+class BodySizeLimitMiddleware:
+    """Reject HTTP requests whose body exceeds ``max_bytes`` with HTTP 413."""
+
+    def __init__(self, app: ASGIApp, max_bytes: int = MAX_REQUEST_BODY_BYTES) -> None:
+        self.app = app
+        self.max_bytes = max_bytes
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+
+        headers = dict(scope.get("headers") or [])
+        raw_content_length = headers.get(b"content-length")
+        content_length: int | None = None
+        if raw_content_length is not None:
+            try:
+                content_length = int(raw_content_length.decode("ascii"))
+            except (UnicodeDecodeError, ValueError):
+                response = JSONResponse(
+                    status_code=400,
+                    content={"detail": "Invalid Content-Length header."},
+                )
+                await response(scope, receive, send)
+                return
+
+            if content_length < 0:
+                response = JSONResponse(
+                    status_code=400,
+                    content={"detail": "Invalid Content-Length header."},
+                )
+                await response(scope, receive, send)
+                return
+
+            if content_length > self.max_bytes:
+                response = JSONResponse(
+                    status_code=413,
+                    content={"detail": "Request body too large. Maximum allowed size is 16 KB."},
+                )
+                await response(scope, receive, send)
+                return
+
+        method = scope.get("method", "GET").upper()
+        has_transfer_encoding = b"transfer-encoding" in headers
+        should_read_body = (
+            method in ("POST", "PUT", "PATCH")
+            or (content_length is not None and content_length > 0)
+            or has_transfer_encoding
+        )
+
+        if not should_read_body:
+            await self.app(scope, receive, send)
+            return
+
+        chunks: list[bytes] = []
+        total_bytes = 0
+        while True:
+            message = await receive()
+            msg_type = message.get("type")
+            if msg_type == "http.disconnect":
+                return
+            if msg_type == "http.request":
+                chunk = message.get("body", b"")
+                total_bytes += len(chunk)
+                if total_bytes > self.max_bytes:
+                    response = JSONResponse(
+                        status_code=413,
+                        content={"detail": "Request body too large. Maximum allowed size is 16 KB."},
+                    )
+                    await response(scope, receive, send)
+                    return
+                chunks.append(chunk)
+                if not message.get("more_body", False):
+                    break
+
+        full_body = b"".join(chunks)
+        body_sent = False
+
+        async def replay_receive() -> Message:
+            nonlocal body_sent
+            if not body_sent:
+                body_sent = True
+                return {"type": "http.request", "body": full_body, "more_body": False}
+            return await receive()
+
+        await self.app(scope, replay_receive, send)
+
+
+class SecurityHeadersMiddleware:
+    """Attach standard security headers (and strict CSP on /api/ routes only)."""
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+
+        path = scope.get("path", "")
+
+        async def send_with_security_headers(message: Message) -> None:
+            if message["type"] == "http.response.start":
+                headers = MutableHeaders(scope=message)
+                headers.setdefault("X-Content-Type-Options", "nosniff")
+                headers.setdefault("X-Frame-Options", "DENY")
+                headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+                if path.startswith("/api/"):
+                    headers.setdefault(
+                        "Content-Security-Policy",
+                        "default-src 'none'; frame-ancestors 'none'",
+                    )
+            await send(message)
+
+        await self.app(scope, receive, send_with_security_headers)
 
 
 @asynccontextmanager
@@ -58,11 +181,6 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     app.state.rag_pipeline = rag_pipeline
     app.state.granite_service = granite_service
     app.state.chat_service = chat_service
-
-    # Store metadata for the health check endpoint
-    app.state.chroma_collection_name = settings.CHROMA_COLLECTION_NAME
-    app.state.granite_model_id = settings.IBM_GRANITE_MODEL_ID
-    app.state.rag_min_relevance_score = settings.RAG_MIN_RELEVANCE_SCORE
 
     # Auto-ingest knowledge base if ChromaDB is empty (useful for ephemeral environments like Render)
     try:
@@ -102,11 +220,27 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
 
-    # Allow the static frontend (and development servers) to call the API
+    app.state.rate_limiter = SlidingWindowRateLimiter(
+        max_requests=settings.RATE_LIMIT_REQUESTS,
+        window_seconds=settings.RATE_LIMIT_WINDOW_SECONDS,
+    )
+
+    if "*" in settings.CORS_ORIGINS:
+        logger.warning(
+            "CORS_ORIGINS includes wildcard '*' — restrict to explicit frontend domains in production."
+        )
+
+    # Middleware order (each add_middleware wraps the outside of the previous one):
+    # CORSMiddleware (outermost) -> SecurityHeadersMiddleware -> BodySizeLimitMiddleware -> Router
+    app.add_middleware(BodySizeLimitMiddleware, max_bytes=MAX_REQUEST_BODY_BYTES)
+    app.add_middleware(SecurityHeadersMiddleware)
+
+    # Allow the static frontend (and development servers) to call the API.
+    # Credentials/cookies are disabled because auth uses the Authorization Bearer header.
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.CORS_ORIGINS,
-        allow_credentials=True,
+        allow_credentials=False,
         allow_methods=["GET", "POST"],
         allow_headers=["Content-Type", "Accept", "Authorization"],
     )
@@ -122,8 +256,7 @@ def create_app() -> FastAPI:
 
     # Global Exception Handler
     from fastapi import Request
-    from fastapi.responses import JSONResponse
-    
+
     @app.exception_handler(Exception)
     async def global_exception_handler(request: Request, exc: Exception):
         logger.error(f"Unhandled exception on {request.url.path}: {exc}", exc_info=True)

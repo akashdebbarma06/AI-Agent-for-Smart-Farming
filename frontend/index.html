@@ -2,714 +2,402 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport" />
-  <title>KrishiMitra AI</title>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
-
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script id="tailwind-config">
-    tailwind.config = {
-      darkMode: "class",
-      theme: {
-        extend: {
-          colors: {
-            "km-green-dark": "#0A2518",
-            "km-green-primary": "#0D3C26",
-            "km-green-light": "#E8F0EB",
-            "km-green-accent": "#1A6B46",
-            "km-surface": "#F9F9F6",
-            "km-surface-alt": "#F2F3EC",
-            "km-white": "#FFFFFF",
-            "km-text-main": "#1A1A1A",
-            "km-text-muted": "#666666",
-            "km-border": "#E5E5E5",
-            
-            // App.js legacy class support fallbacks
-            "primary": "#0D3C26",
-            "primary-hover": "#0A2518",
-            "primary-container": "#E8F0EB",
-            "secondary": "#1A6B46",
-            "secondary-container": "#E8F0EB",
-            "surface-card": "#FFFFFF",
-            "surface-subtle": "#F9F9F6",
-            "on-surface": "#1A1A1A",
-            "on-surface-variant": "#666666",
-            "outline-subtle": "#E5E5E5"
-          },
-          fontFamily: {
-            sans: ["Plus Jakarta Sans", "sans-serif"],
-            serif: ["Newsreader", "serif"],
-          },
-          boxShadow: {
-            "subtle-elevated": "0 2px 8px -2px rgba(0,0,0,0.05)",
-            "claude-card": "0 1px 3px rgba(0,0,0,0.03), 0 6px 20px rgba(0,0,0,0.04)"
-          }
-        }
-      }
-    };
-  </script>
-  <style>
-    body { background-color: #F9F9F6; color: #1A1A1A; }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    @keyframes typingBounce {
-      0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
-      40% { transform: scale(1.1); opacity: 1; }
-    }
-    .typing-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background-color: #1A6B46;
-      animation: typingBounce 1.2s infinite ease-in-out;
-    }
-    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
-    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
-
-    /* OTP digit input styling */
-    .otp-digit {
-      width: 48px; height: 56px;
-      text-align: center; font-size: 22px; font-weight: 700;
-      border: 2px solid #E5E5E5; border-radius: 12px;
-      outline: none; background: #F9F9F6;
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-    .otp-digit:focus {
-      border-color: #1A6B46;
-      box-shadow: 0 0 0 3px rgba(26,107,70,0.12);
-    }
-
-    /* Auth loading spinner */
-    @keyframes authSpin {
-      to { transform: rotate(360deg); }
-    }
-    .auth-spinner {
-      width: 32px; height: 32px;
-      border: 3px solid #E8F0EB;
-      border-top-color: #1A6B46;
-      border-radius: 50%;
-      animation: authSpin 0.7s linear infinite;
-    }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
+  <title>KrishiMitra AI — Smart Farming Advisor</title>
+  <link rel="stylesheet" href="css/style.min.css" />
 </head>
-<body class="font-sans antialiased">
+<body>
+  <div id="app-shell" class="app-shell">
+
+    <!-- Pinned Header (Always visible at top) -->
+    <header class="top-header">
+      <div class="header-row">
+        <a href="#top" id="brand-home-link" class="brand-link" aria-label="KrishiMitra AI">
+          <span class="brand-mark" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+              <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+            </svg>
+          </span>
+          <span>KrishiMitra AI</span>
+        </a>
+
+        <div class="lang-toggle" role="group" aria-label="Language selector">
+          <button type="button" id="lang-btn-en" class="lang-btn is-active" data-lang="en" aria-pressed="true">English</button>
+          <button type="button" id="lang-btn-hi" class="lang-btn" data-lang="hi" aria-pressed="false">हिंदी</button>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="btn-open-location" class="btn">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+            <circle cx="12" cy="10" r="3" />
+          </svg>
+          <span id="location-btn-label" data-i18n="setDistrict">Set District</span>
+        </button>
+
+        <button type="button" id="btn-open-history" class="btn">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+            <path d="M12 7v5l4 2" />
+          </svg>
+          <span data-i18n="history">History</span>
+          <span id="history-count"></span>
+        </button>
+
+        <button type="button" id="newConsultationBtn" class="btn">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+          <span data-i18n="newQuestion">New Question</span>
+        </button>
+
+        <button type="button" id="btn-auth-action" class="btn">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+            <circle cx="12" cy="7" r="4" />
+          </svg>
+          <span id="auth-btn-label" data-i18n="signIn">Sign In</span>
+        </button>
+
+        <button type="button" id="btn-signout" class="btn hidden">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <polyline points="16 17 21 12 16 7" />
+            <line x1="21" y1="12" x2="9" y2="12" />
+          </svg>
+          <span data-i18n="signOut">Sign Out</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Scrollable Middle Chat / Answer Stream (Only this area scrolls) -->
+    <main id="stream-scroll-area" class="stream-scroll-area">
+      <div class="status-bar">
+        <div class="status-pill">
+          <span id="backend-status-dot" class="status-dot" aria-hidden="true"></span>
+          <span id="backend-status-text">IBM Granite (granite-4-h-small) via watsonx.ai</span>
+        </div>
+        <div id="user-greeting" class="hidden"></div>
+      </div>
+
+      <!-- Shown only when backend REQUIRE_AUTH=true and user is not signed in -->
+      <div id="auth-required-banner" class="auth-banner hidden" role="status">
+        <span data-i18n="authBannerText">Sign in with Google or email to ask questions and save your farm location.</span>
+        <button type="button" id="btn-banner-signin" class="btn btn-primary">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+            <polyline points="10 17 15 12 10 7" />
+            <line x1="15" y1="12" x2="3" y2="12" />
+          </svg>
+          <span data-i18n="signIn">Sign In</span>
+        </button>
+      </div>
+
+      <!-- Empty State (Welcome text inside scrollable stream) -->
+      <section id="welcome-state" class="welcome-state" aria-labelledby="welcome-heading">
+        <h1 id="welcome-heading" class="welcome-heading" data-i18n="askHeading">Ask your farming question</h1>
+        <p class="welcome-sub" data-i18n="welcomeSub">Get practical help on crop diseases, fertilisers, soil care, and local India weather.</p>
+      </section>
+
+      <!-- Active Messages Stream -->
+      <section id="chat-stream" class="chat-stream hidden" aria-live="polite" aria-label="Chat responses"></section>
+    </main>
+
+    <!-- Bottom Pinned Dock: 4 Quick Topics + Small Disclaimer + Composer -->
+    <section id="composer-dock" class="composer-dock" aria-label="Question composer">
+
+      <!-- 4 Quick Topic Buttons in one row (horizontally scrollable on mobile, hidden after first question) -->
+      <div id="quick-topics" class="quick-topics" aria-label="Quick farming topics">
+        <button type="button" class="topic-btn" data-topic="disease">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22c4.97 0 9-4.03 9-9-4.97 0-9 4.03-9 9Z" />
+            <path d="M3 13c0 4.97 4.03 9 9 9 0-4.97-4.03-9-9-9Z" />
+            <path d="M12 2v11" />
+          </svg>
+          <span data-i18n="topicDisease">Crop Disease</span>
+        </button>
+
+        <button type="button" class="topic-btn" data-topic="fertilizer">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 20h10" />
+            <path d="M10 20c5.5-2.5.8-6.4 3-10" />
+            <path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8Z" />
+            <path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2Z" />
+          </svg>
+          <span data-i18n="topicFertiliser">Fertiliser</span>
+        </button>
+
+        <button type="button" class="topic-btn" data-topic="weather">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" />
+            <path d="M16 14v6" />
+            <path d="M8 14v6" />
+            <path d="M12 16v6" />
+          </svg>
+          <span data-i18n="topicWeather">Weather</span>
+        </button>
+
+        <button type="button" class="topic-btn" data-topic="mandi">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 3h12" />
+            <path d="M6 8h12" />
+            <path d="m6 13 8.5 8" />
+            <path d="M6 13h3" />
+            <path d="M9 13c6.667 0 6.667-10 0-10" />
+          </svg>
+          <span data-i18n="topicMandi">Mandi Price</span>
+        </button>
+      </div>
+
+      <!-- Small disclaimer line above the composer -->
+      <p id="composer-disclaimer" class="composer-disclaimer" data-i18n="footerNote">
+        IBM Granite (granite-4-h-small) via watsonx.ai · Verify chemical or fertiliser dosages with your local KVK.
+      </p>
+
+      <div id="voiceStatus" class="voice-status hidden" role="status" aria-live="polite"></div>
+
+      <div class="composer-input-row">
+        <label for="agroQueryInput" class="sr-only" data-i18n="askHeading">Ask your farming question</label>
+        <textarea
+          id="agroQueryInput"
+          class="query-textarea"
+          rows="3"
+          maxlength="500"
+          placeholder="Type your farming question here..."
+        ></textarea>
+
+        <button
+          type="button"
+          id="micBtn"
+          class="mic-btn"
+          aria-pressed="false"
+        >
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+            <line x1="12" y1="19" x2="12" y2="22" />
+          </svg>
+          <span id="micBtnLabel" data-i18n="speak">Speak</span>
+        </button>
+      </div>
+
+      <div class="composer-meta">
+        <span id="keyboardHint" class="keyboard-hint" data-i18n="keyboardHint">Press Enter to send · Shift+Enter for new line</span>
+        <span id="charCount" aria-live="polite">0 / 500</span>
+      </div>
+
+      <button type="button" id="askBtn" class="btn btn-primary btn-full">
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="22" y1="2" x2="11" y2="13" />
+          <polygon points="22 2 15 22 11 13 2 9 22 2" />
+        </svg>
+        <span data-i18n="askButton">Ask KrishiMitra</span>
+      </button>
+    </section>
+  </div>
 
   <!-- =========================================================================
-       AUTH LOADING OVERLAY (shown while checking auth state on load)
+       SAVED CHAT HISTORY MODAL (localStorage)
   ========================================================================== -->
-  <div id="auth-loading-overlay" class="fixed inset-0 z-[100] bg-km-surface flex items-center justify-center hidden">
-    <div class="flex flex-col items-center gap-4">
-      <div class="w-12 h-12 rounded-xl bg-km-green-primary text-white flex items-center justify-center shadow-lg">
-        <span class="material-symbols-outlined text-[24px]">psychology</span>
+  <div id="history-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="history-modal-title">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="history-modal-title" class="modal-title" data-i18n="historyTitle">Saved Questions</h2>
+        <button type="button" id="btn-close-history" class="btn">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+          <span data-i18n="close">Close</span>
+        </button>
       </div>
-      <div class="auth-spinner"></div>
-      <p class="text-sm text-km-text-muted font-medium">Loading KrishiMitra AI...</p>
+
+      <div id="history-actions-bar" class="hidden">
+        <button type="button" id="btn-clear-history" class="btn btn-danger btn-full">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6" />
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+          </svg>
+          <span data-i18n="clearHistory">Delete All History</span>
+        </button>
+      </div>
+
+      <div id="history-list" class="history-list"></div>
     </div>
   </div>
 
   <!-- =========================================================================
-       VIEW 1: LANDING PAGE
+       DISTRICT / LOCATION PICKER MODAL (Works with or without Sign In)
   ========================================================================== -->
-  <div id="landing-view" class="w-full min-h-screen flex flex-col transition-opacity duration-300">
-
-    <!-- Top Navigation Bar -->
-    <header class="w-full z-40 bg-km-surface pt-4 pb-4">
-      <div class="max-w-[1200px] mx-auto px-6 flex items-center justify-between">
-        <!-- Brand Logo -->
-        <a href="#" onclick="showLandingView(); return false;" class="flex items-center gap-2">
-          <div class="w-8 h-8 rounded-lg bg-km-green-primary text-white flex items-center justify-center">
-            <span class="material-symbols-outlined text-[18px]">psychology</span>
-          </div>
-          <span class="text-lg font-bold text-km-green-primary tracking-tight">
-            KrishiMitra <span class="text-km-green-accent">AI</span>
-          </span>
-        </a>
-
-        <!-- Desktop Nav Links -->
-        <nav class="hidden md:flex items-center gap-8 text-sm font-semibold text-km-text-muted">
-          <a href="#features" class="hover:text-km-green-primary transition-colors">Features</a>
-          <a href="#advisory" class="hover:text-km-green-primary transition-colors">AI Advisory</a>
-          <a href="#support" class="hover:text-km-green-primary transition-colors">KVK Support</a>
-        </nav>
-
-        <!-- Right Header Actions -->
-        <div class="flex items-center gap-4">
-          <div class="relative flex items-center text-sm font-medium text-km-text-muted cursor-pointer hover:text-km-text-main">
-            <span class="material-symbols-outlined text-[16px] mr-1">language</span>
-            <select id="landing-lang-select" onchange="changeLanguage(this.value)" class="bg-transparent text-sm font-medium cursor-pointer appearance-none outline-none pr-4">
-              <option value="en">English</option>
-              <option value="hi">हिन्दी</option>
-              <option value="te">తెలుగు</option>
-              <option value="bn">বাংলা</option>
-            </select>
-            <span class="material-symbols-outlined text-[16px] absolute right-0 pointer-events-none">expand_more</span>
-          </div>
-          <a href="#" onclick="authGuardShowChat(); return false;" class="hidden sm:block text-sm font-semibold text-km-text-main hover:text-km-green-primary">Sign In</a>
-          <button onclick="authGuardShowChat()" type="button" class="px-5 py-2 rounded-full bg-km-green-dark text-white text-sm font-semibold hover:bg-km-green-primary transition-colors">
-            Get Started
-          </button>
-        </div>
+  <div id="location-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="location-modal-title">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="location-modal-title" class="modal-title" data-i18n="locationModalTitle">Set Your District</h2>
+        <button type="button" id="btn-close-location" class="btn">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+          <span data-i18n="close">Close</span>
+        </button>
       </div>
-    </header>
 
-    <!-- Main Content -->
-    <main class="w-full flex-1">
+      <p data-i18n="locationModalDesc">Your district is sent with weather questions to fetch real local forecasts for India.</p>
 
-      <!-- SECTION 1: HERO -->
-      <section class="w-full bg-km-surface pt-16 pb-12">
-        <div class="max-w-[1200px] mx-auto px-6">
-          <div class="max-w-2xl space-y-6">
-            <div class="inline-flex items-center gap-2 text-xs font-semibold text-km-text-muted">
-              <span class="w-2 h-2 rounded-full bg-km-green-accent"></span>
-              Powered by IBM watsonx.ai & Granite 3.0
-            </div>
-            
-            <h1 class="text-5xl md:text-6xl text-km-green-primary font-bold leading-tight tracking-tight">
-              Smarter farming with AI guidance
-            </h1>
-            
-            <p class="text-base text-km-text-muted max-w-xl leading-relaxed">
-              Accurate crop diagnostics, pest control protocols, and weather-smart advisory in your local dialect. Instant, science-backed guidance built for Indian agriculture.
-            </p>
-
-            <div class="flex items-center gap-4 pt-2">
-              <button onclick="authGuardShowChat()" type="button" class="flex items-center gap-2 px-6 py-3 rounded-xl bg-km-green-dark text-white font-semibold hover:bg-km-green-primary transition-all shadow-sm">
-                <span class="material-symbols-outlined text-[20px]">psychology</span>
-                Get Started Free
-              </button>
-              <button onclick="document.getElementById('video-modal').classList.remove('hidden')" type="button" class="flex items-center gap-2 px-6 py-3 rounded-xl bg-km-green-light text-km-green-primary font-semibold hover:bg-[#d8e6df] transition-all">
-                <span class="material-symbols-outlined text-[20px]">play_circle</span>
-                Watch Demo
-              </button>
-            </div>
-
-            <div class="flex items-center gap-6 pt-4 text-xs font-semibold text-km-text-muted">
-              <div class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px] text-km-green-accent">check_circle</span> CIBRC Protocol Compliant</div>
-              <div class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px] text-km-green-accent">check_circle</span> 12 Regional Dialects</div>
-              <div class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px] text-km-green-accent">check_circle</span> Low-Bandwidth Ready</div>
-            </div>
-          </div>
-
-          <!-- Stats Bar -->
-          <div class="mt-16 grid grid-cols-2 md:grid-cols-4 gap-6 p-8 rounded-2xl bg-[#F4F5F0]">
-            <div>
-              <div class="text-2xl font-bold text-km-green-primary">50,000+</div>
-              <div class="text-xs font-semibold text-km-text-muted mt-1">Farmers Advised This Rabi</div>
-            </div>
-            <div>
-              <div class="text-2xl font-bold text-km-green-primary">96.8%</div>
-              <div class="text-xs font-semibold text-km-text-muted mt-1">Diagnostic Accuracy Score</div>
-            </div>
-            <div>
-              <div class="text-2xl font-bold text-km-green-primary">14+</div>
-              <div class="text-xs font-semibold text-km-text-muted mt-1">Agro-Climatic Zones</div>
-            </div>
-            <div>
-              <div class="text-2xl font-bold text-km-green-primary">24/7</div>
-              <div class="text-xs font-semibold text-km-text-muted mt-1">Vernacular Voice & Help</div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- SECTION: FEATURES GRID -->
-      <section id="features" class="w-full py-20 bg-km-surface">
-        <div class="max-w-[1200px] mx-auto px-6">
-          <div class="mb-12">
-            <h2 class="text-3xl font-bold text-km-green-primary">Agricultural Intelligence Pillars</h2>
-            <p class="text-km-text-muted mt-2">Six field-tested capabilities conforming strictly to ICAR package of practices.</p>
-          </div>
-          
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <div class="p-8 rounded-2xl bg-white shadow-sm flex flex-col justify-between border border-km-border/50">
-              <div>
-                <div class="w-10 h-10 rounded-xl bg-km-green-light flex items-center justify-center text-km-green-primary mb-5"><span class="material-symbols-outlined text-[20px]">photo_camera</span></div>
-                <h3 class="text-lg font-bold text-km-text-main mb-2">Pest & Disease Scan</h3>
-                <p class="text-sm text-km-text-muted leading-relaxed">Snap any affected crop leaf or stem. AI instantly identifies rusts, blights, and borers with exact ICAR remedies.</p>
-              </div>
-              <div class="text-[11px] font-bold text-km-green-accent uppercase tracking-wide mt-6">5 Sec Detection</div>
-            </div>
-            <div class="p-8 rounded-2xl bg-white shadow-sm flex flex-col justify-between border border-km-border/50">
-              <div>
-                <div class="w-10 h-10 rounded-xl bg-km-green-light flex items-center justify-center text-km-green-primary mb-5"><span class="material-symbols-outlined text-[20px]">science</span></div>
-                <h3 class="text-lg font-bold text-km-text-main mb-2">Fertilizer Calculator</h3>
-                <p class="text-sm text-km-text-muted leading-relaxed">Eliminate excess urea wastage with precise split-dose N-P-K recommendations tailored to crop stage and soil card.</p>
-              </div>
-              <div class="text-[11px] font-bold text-km-green-accent uppercase tracking-wide mt-6">Save ₹3,200/Acre</div>
-            </div>
-            <div class="p-8 rounded-2xl bg-white shadow-sm flex flex-col justify-between border border-km-border/50">
-              <div>
-                <div class="w-10 h-10 rounded-xl bg-km-green-light flex items-center justify-center text-km-green-primary mb-5"><span class="material-symbols-outlined text-[20px]">thunderstorm</span></div>
-                <h3 class="text-lg font-bold text-km-text-main mb-2">Hyper-Local Weather</h3>
-                <p class="text-sm text-km-text-muted leading-relaxed">Integrated with IMD radar data for spray window alerts, wind speed warnings, and frost risk forecasts.</p>
-              </div>
-              <div class="text-[11px] font-bold text-km-green-accent uppercase tracking-wide mt-6">48-Hr Rain Radar</div>
-            </div>
-            <div class="p-8 rounded-2xl bg-white shadow-sm flex flex-col justify-between border border-km-border/50">
-              <div>
-                <div class="w-10 h-10 rounded-xl bg-km-green-light flex items-center justify-center text-km-green-primary mb-5"><span class="material-symbols-outlined text-[20px]">query_stats</span></div>
-                <h3 class="text-lg font-bold text-km-text-main mb-2">Mandi Market Trends</h3>
-                <p class="text-sm text-km-text-muted leading-relaxed">Real-time modal pricing across nearby APMC mandis to help plan harvest timing and optimize freight dispatch.</p>
-              </div>
-              <div class="text-[11px] font-bold text-km-green-accent uppercase tracking-wide mt-6">Live e-NAM Benchmark</div>
-            </div>
-            <div class="p-8 rounded-2xl bg-white shadow-sm flex flex-col justify-between border border-km-border/50">
-              <div>
-                <div class="w-10 h-10 rounded-xl bg-km-green-light flex items-center justify-center text-km-green-primary mb-5"><span class="material-symbols-outlined text-[20px]">mic</span></div>
-                <h3 class="text-lg font-bold text-km-text-main mb-2">Multilingual Voice</h3>
-                <p class="text-sm text-km-text-muted leading-relaxed">Speak hands-free in Hindi, Bengali, Telugu, Punjabi, Marathi, or Kannada and receive natural speech responses.</p>
-              </div>
-              <div class="text-[11px] font-bold text-km-green-accent uppercase tracking-wide mt-6">Speech-To-Speech Engine</div>
-            </div>
-            <div class="p-8 rounded-2xl bg-white shadow-sm flex flex-col justify-between border border-km-border/50">
-              <div>
-                <div class="w-10 h-10 rounded-xl bg-km-green-light flex items-center justify-center text-km-green-primary mb-5"><span class="material-symbols-outlined text-[20px]">contact_phone</span></div>
-                <h3 class="text-lg font-bold text-km-text-main mb-2">KVK Escalation</h3>
-                <p class="text-sm text-km-text-muted leading-relaxed">Unresolved anomalies seamlessly transfer to Krishi Vigyan Kendra scientists and Kisan Call Centre experts.</p>
-              </div>
-              <div class="text-[11px] font-bold text-km-green-accent uppercase tracking-wide mt-6">Human Expert Escalation</div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- SECTION: HOW IT WORKS -->
-      <section class="w-full py-20 bg-km-surface">
-        <div class="max-w-[1200px] mx-auto px-6 text-center">
-          <h2 class="text-3xl font-bold text-km-green-primary mb-2">How It Works</h2>
-          <p class="text-km-text-muted mb-12">Three simple steps designed for seamless use in the field.</p>
-          
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-left">
-            <div class="bg-white p-8 rounded-2xl shadow-sm border border-km-border/50">
-              <div class="text-km-green-accent font-bold text-lg mb-4">01</div>
-              <h3 class="font-bold text-km-text-main mb-2">Ask or Snap a Photo</h3>
-              <p class="text-sm text-km-text-muted">Speak in your native dialect or capture an affected leaf photo on any basic smartphone.</p>
-            </div>
-            <div class="bg-white p-8 rounded-2xl shadow-sm border border-km-border/50">
-              <div class="text-km-green-accent font-bold text-lg mb-4">02</div>
-              <h3 class="font-bold text-km-text-main mb-2">Get Validated Advisory</h3>
-              <p class="text-sm text-km-text-muted">Receive an instant diagnosis with recommended biological or chemical remedies and safe dilution ratios.</p>
-            </div>
-            <div class="bg-white p-8 rounded-2xl shadow-sm border border-km-border/50">
-              <div class="text-km-green-accent font-bold text-lg mb-4">03</div>
-              <h3 class="font-bold text-km-text-main mb-2">Protect Yield & Inputs</h3>
-              <p class="text-sm text-km-text-muted">Intervene before pests spread, cutting input expenses while protecting your harvest.</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- SECTION: CTA BANNER -->
-      <section class="w-full py-16 bg-km-surface">
-        <div class="max-w-[1200px] mx-auto px-6">
-          <div class="bg-km-green-dark rounded-3xl p-12 flex flex-col md:flex-row items-center justify-between gap-8">
-            <div class="max-w-xl text-white">
-              <h2 class="text-3xl font-bold mb-4">Ready to make informed farm decisions?</h2>
-              <p class="text-km-green-light/80">Protect crops from diseases, optimize fertilizer inputs, and check real-time market prices. Free forever, no app download required.</p>
-            </div>
-            <button onclick="authGuardShowChat()" type="button" class="px-8 py-4 rounded-xl bg-[#86E4B1] text-km-green-dark font-bold hover:bg-[#6FD89F] transition-colors whitespace-nowrap">
-              Get Started Free
-            </button>
-          </div>
-        </div>
-      </section>
-
-    </main>
-
-    <!-- Footer -->
-    <footer class="w-full bg-km-surface pb-8 pt-8">
-      <div class="max-w-[1200px] mx-auto px-6 border-t border-km-border/50 pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
-        <div class="flex items-center gap-2">
-          <div class="w-6 h-6 rounded-md bg-km-green-primary text-white flex items-center justify-center">
-            <span class="material-symbols-outlined text-[14px]">psychology</span>
-          </div>
-          <span class="text-sm font-bold text-km-green-primary">KrishiMitra <span class="text-km-green-accent">AI</span></span>
-        </div>
-        <p class="text-xs text-km-text-muted text-center md:text-left flex-1 md:ml-8">
-          Next-generation agronomic intelligence platform for Indian farmers and field officers.<br/><br/>
-          © 2025 KrishiMitra AI. Built for Indian agriculture.
-        </p>
-        <div class="flex items-center gap-6 text-xs text-km-text-muted font-semibold">
-          <a href="#" class="hover:text-km-text-main">Privacy</a>
-          <a href="#" class="hover:text-km-text-main">Terms</a>
-          <a href="#" class="hover:text-km-text-main">Disclaimer</a>
-        </div>
+      <div class="form-group">
+        <label for="loc-state" class="form-label" data-i18n="stateLabel">State</label>
+        <select id="loc-state" class="form-select">
+          <option value="">Select your state</option>
+        </select>
       </div>
-    </footer>
+
+      <div class="form-group">
+        <label for="loc-district" class="form-label" data-i18n="districtLabel">District</label>
+        <select id="loc-district" class="form-select" disabled>
+          <option value="">Select your district</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="loc-custom" class="form-label" data-i18n="customLocationLabel">Or type your town / district name</label>
+        <input id="loc-custom" type="text" maxlength="100" class="form-input" placeholder="e.g. Chittoor, Andhra Pradesh" />
+      </div>
+
+      <div class="error-actions">
+        <button type="button" id="btn-save-location" class="btn btn-primary" style="flex:1">
+          <span data-i18n="saveDistrict">Save District</span>
+        </button>
+        <button type="button" id="btn-clear-location" class="btn">
+          <span data-i18n="clear">Clear</span>
+        </button>
+      </div>
+    </div>
   </div>
 
   <!-- =========================================================================
-       VIEW 2: AI ASSISTANT CHAT WORKSPACE
+       AUTH & ONBOARDING MODAL
   ========================================================================== -->
-  <div id="chat-view" class="fixed inset-0 z-50 bg-[#FCFCFC] flex hidden">
-    <!-- Sidebar -->
-    <aside id="app-sidebar" class="w-[280px] bg-[#17201C] h-full flex flex-col text-white shrink-0 transition-transform duration-300">
-      <div class="p-4 flex items-center gap-3">
-        <div class="w-8 h-8 rounded-lg bg-km-green-accent flex items-center justify-center text-white">
-          <span class="material-symbols-outlined text-[18px]">eco</span>
-        </div>
-        <div class="flex flex-col">
-          <span class="text-sm font-semibold flex items-center gap-2">
-            KrishiMitra <span class="text-[10px] bg-km-green-accent/20 text-km-green-accent px-1.5 py-0.5 rounded border border-km-green-accent/30">3.2</span>
-          </span>
-          <span class="text-[11px] text-gray-400">Granite Agronomy ICAR</span>
-        </div>
-      </div>
-      
-      <div class="px-4 mt-2">
-        <button onclick="startNewConsultation()" class="w-full flex items-center gap-2 px-4 py-3 rounded-xl bg-[#232F29] hover:bg-[#2A3731] text-sm font-medium transition-colors border border-white/5">
-          <span class="material-symbols-outlined text-[18px] text-km-green-accent">add</span>
-          New consultation
-        </button>
-      </div>
+  <div id="auth-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="modal-panel">
 
-      <!-- Sidebar History Area -->
-      <div class="flex-1 overflow-y-auto px-4 py-4 space-y-4">
-        <!-- History items could go here -->
-      </div>
-
-      <!-- User Profile & Logout -->
-      <div class="mt-auto border-t border-white/10">
-        <div class="p-4 flex items-center gap-3">
-          <div id="sidebar-user-initials" class="w-8 h-8 rounded-full bg-[#232F29] flex items-center justify-center text-xs font-bold text-km-green-accent">
-            KM
-          </div>
-          <div class="flex flex-col flex-1 min-w-0">
-            <span id="sidebar-user-name" class="text-xs font-semibold truncate">Farmer</span>
-            <span id="sidebar-user-location" class="text-[10px] text-gray-400 truncate">Location</span>
-          </div>
-        </div>
-        <button onclick="handleLogout()" class="w-full flex items-center gap-2 px-4 py-3 text-xs text-gray-400 hover:text-white hover:bg-white/5 transition-colors">
-          <span class="material-symbols-outlined text-[16px]">logout</span>
-          Sign Out
-        </button>
-      </div>
-    </aside>
-
-    <!-- Main Workspace -->
-    <main class="flex-1 flex flex-col h-full relative min-w-0">
-      <!-- Top nav -->
-      <header class="h-16 flex items-center justify-between px-6 border-b border-gray-100 bg-white/80 backdrop-blur shrink-0">
-        <div class="flex items-center gap-4">
-          <button onclick="toggleSidebar()" class="text-gray-400 hover:text-gray-600"><span class="material-symbols-outlined text-[20px]">menu</span></button>
-          <button onclick="showLandingView()" class="hidden md:flex items-center gap-1 text-xs font-semibold text-gray-500 hover:text-gray-800">
-             <span class="material-symbols-outlined text-[16px]">arrow_back</span> Overview
+      <!-- Step 1: Google + Email/Password Sign In -->
+      <div id="auth-step-credentials">
+        <div class="modal-header">
+          <h2 id="auth-modal-title" class="modal-title" data-i18n="authSignInTitle">Sign In to KrishiMitra</h2>
+          <button type="button" id="btn-close-auth" class="btn">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+            <span data-i18n="close">Close</span>
           </button>
-          <div class="flex items-center gap-2 text-sm font-semibold text-gray-800 border-l border-gray-200 pl-4 ml-2">
-            <span class="material-symbols-outlined text-[18px] text-km-green-accent">psychology</span>
-            KrishiMitra 3.2
-            <span class="material-symbols-outlined text-[16px] text-gray-400">expand_more</span>
-          </div>
-        </div>
-        <div class="flex items-center gap-4">
-          <div class="relative hidden sm:block">
-            <select id="chat-lang-select" onchange="changeLanguage(this.value)" class="bg-transparent border border-gray-200 px-3 py-1.5 rounded-lg text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer appearance-none outline-none pr-7">
-              <option value="en">English</option>
-              <option value="hi">हिन्दी</option>
-              <option value="te">తెలుగు</option>
-              <option value="bn">বাংলা</option>
-            </select>
-            <span class="material-symbols-outlined absolute right-2 top-[7px] text-[16px] text-gray-400 pointer-events-none">expand_more</span>
-          </div>
-          <button class="text-gray-400 hover:text-gray-600"><span class="material-symbols-outlined text-[20px]">ios_share</span></button>
-        </div>
-      </header>
-
-      <!-- Chat area container -->
-      <div id="chat-scroll-area" class="flex-1 overflow-y-auto flex flex-col items-center px-4 sm:px-6 py-6 scroll-smooth w-full relative">
-        
-        <!-- Welcome View (Default State) -->
-        <div id="welcome-view" class="w-full max-w-2xl lg:max-w-3xl text-center space-y-8 my-auto transition-all duration-300">
-          
-          <div class="space-y-4">
-            <div class="inline-flex w-12 h-12 rounded-xl bg-[#F0F5F2] text-km-green-accent items-center justify-center mb-2">
-              <span class="material-symbols-outlined text-[24px]">local_florist</span>
-            </div>
-            <h1 class="text-4xl font-serif text-gray-900 tracking-tight">Good morning, Farmer</h1>
-            <p class="text-gray-500 text-sm max-w-sm mx-auto">What agronomic challenge can I help diagnose or solve today?</p>
-          </div>
-
-          <!-- Composer -->
-          <div class="w-full bg-white rounded-2xl shadow-[0_2px_12px_rgba(0,0,0,0.04)] border border-gray-200 p-4 pb-3 text-left">
-            
-            <!-- Hidden Image Attachment Preview used by app.js -->
-            <div id="hero-img-preview" class="hidden items-center justify-between bg-gray-50 p-2 rounded-xl mb-2 border border-gray-200">
-              <div class="flex items-center gap-2 overflow-hidden">
-                <img id="hero-img-thumb" class="w-10 h-10 object-cover rounded-lg" src="" alt="Thumbnail" />
-                <div class="flex flex-col text-left truncate">
-                  <span id="hero-img-name" class="text-xs font-semibold text-km-text-main truncate">Leaf_Photo.jpg</span>
-                </div>
-              </div>
-              <button onclick="removeAttachedImage()" class="p-1 text-gray-400 hover:text-gray-600 rounded-full">
-                <span class="material-symbols-outlined text-[18px]">close</span>
-              </button>
-            </div>
-
-            <textarea id="agroQueryInput" class="w-full h-12 resize-none outline-none text-gray-800 placeholder-gray-400 text-[15px]" placeholder="Ask about crop diagnostics, soil health, fertilizer dosages, or mandi rates..."></textarea>
-            
-            <div class="flex items-center justify-between pt-2">
-              <div class="flex items-center gap-4 text-xs font-semibold text-gray-500">
-                <input type="file" id="file-input-photo" accept="image/*" class="hidden" onchange="handleImageSelection(event)" />
-                <button onclick="document.getElementById('file-input-photo').click()" class="flex items-center gap-1.5 hover:text-gray-800"><span class="material-symbols-outlined text-[18px]">photo_camera</span> Photo</button>
-                <button onclick="document.getElementById('file-input-photo').click()" class="flex items-center gap-1.5 hover:text-gray-800"><span class="material-symbols-outlined text-[18px]">attach_file</span> Report</button>
-                <div class="w-px h-4 bg-gray-200"></div>
-                <button onclick="cycleFocusTool()" class="flex items-center gap-1.5 px-3 py-1.5 bg-[#F9F9F6] rounded-full border border-gray-200 hover:bg-gray-50">
-                  <span id="focus-icon" class="text-km-green-accent material-symbols-outlined text-[14px]">eco</span> <span id="focus-label">Crop Advisory</span>
-                </button>
-              </div>
-              <div class="flex items-center gap-3">
-                <button onclick="toggleVoiceInput()" class="text-gray-400 hover:text-gray-600"><span id="hero-mic-icon" class="material-symbols-outlined text-[20px]">mic</span></button>
-                <button onclick="submitUserQuery()" class="w-8 h-8 rounded-full bg-[#0F3523] text-white flex items-center justify-center hover:bg-km-green-dark transition-transform active:scale-95">
-                  <span class="material-symbols-outlined text-[18px]">arrow_upward</span>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Starter Cards -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left pt-2">
-            <button onclick="useSuggestedQuery('My wheat crop leaves are turning yellow with pale stripes. How do I differentiate between nitrogen deficiency and yellow rust?')" class="p-4 rounded-xl border border-gray-200 bg-white hover:border-km-green-accent/30 transition-colors flex gap-3 text-left">
-              <span class="material-symbols-outlined text-km-green-accent text-[20px] shrink-0">pest_control</span>
-              <div class="min-w-0">
-                <div class="text-sm font-semibold text-gray-800 truncate">Diagnose yellowing leaves in wheat</div>
-                <div class="text-xs text-gray-400 mt-0.5 truncate">Identify nitrogen deficiency vs. rust symptom</div>
-              </div>
-            </button>
-            <button onclick="useSuggestedQuery('What is the optimal split application dosage of Urea and Zinc for Basmati paddy during tillering?')" class="p-4 rounded-xl border border-gray-200 bg-white hover:border-km-green-accent/30 transition-colors flex gap-3 text-left">
-              <span class="material-symbols-outlined text-km-green-accent text-[20px] shrink-0">science</span>
-              <div class="min-w-0">
-                <div class="text-sm font-semibold text-gray-800 truncate">Optimal NPK split for paddy tillering</div>
-                <div class="text-xs text-gray-400 mt-0.5 truncate">Dosage per acre for Basmati & medium duration</div>
-              </div>
-            </button>
-            <button onclick="useSuggestedQuery('What is the 7-day rainfall forecast and safe spraying window in Chittoor, Andhra Pradesh?')" class="p-4 rounded-xl border border-gray-200 bg-white hover:border-km-green-accent/30 transition-colors flex gap-3 text-left">
-              <span class="material-symbols-outlined text-km-green-accent text-[20px] shrink-0">thunderstorm</span>
-              <div class="min-w-0">
-                <div class="text-sm font-semibold text-gray-800 truncate">7-day rain alert & safe spray window</div>
-                <div class="text-xs text-gray-400 mt-0.5 truncate">Chittoor weather forecast and humidity spikes</div>
-              </div>
-            </button>
-            <button onclick="useSuggestedQuery('What are today modal APMC mandi arrival prices and 7-day trend forecasts for tomato and cotton?')" class="p-4 rounded-xl border border-gray-200 bg-white hover:border-km-green-accent/30 transition-colors flex gap-3 text-left">
-              <span class="material-symbols-outlined text-km-green-accent text-[20px] shrink-0">storefront</span>
-              <div class="min-w-0">
-                <div class="text-sm font-semibold text-gray-800 truncate">Latest APMC mandi rates for tomato & cotton</div>
-                <div class="text-xs text-gray-400 mt-0.5 truncate">Daily arrivals and average trade prices today</div>
-              </div>
-            </button>
-          </div>
-
-          <!-- Disclaimer -->
-          <div class="text-[11px] text-gray-400 flex items-center justify-center gap-1.5 pt-4">
-            <span class="material-symbols-outlined text-[14px] text-km-green-accent">verified</span>
-            KrishiMitra agronomic advice is powered by ICAR research guidelines. Confirm field-critical dosage with local KVK experts.
-          </div>
-
         </div>
 
-        <!-- Active Chat Stream (Hidden initially) -->
-        <div id="chat-stream" class="w-full max-w-2xl lg:max-w-3xl flex-col space-y-6 pb-36 hidden text-left mt-4">
-        </div>
+        <p id="auth-modal-subtitle" data-i18n="authBannerText">Sign in with Google or email to ask questions and save your farm location.</p>
 
-      </div>
+        <div id="auth-error-message" class="msg-error hidden" role="alert"></div>
+        <div id="auth-success-message" class="msg-success hidden" role="status"></div>
 
-      <!-- Floating Bottom Dock (Hidden initially) -->
-      <div id="floating-dock" class="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-[#FCFCFC] via-[#FCFCFC]/95 to-transparent hidden z-20">
-        <div class="max-w-2xl lg:max-w-3xl mx-auto">
-          <div class="w-full bg-white rounded-2xl border border-gray-200 shadow-[0_2px_12px_rgba(0,0,0,0.04)] p-3 flex items-center gap-2">
-            <button onclick="document.getElementById('file-input-photo').click()" class="p-2 text-gray-400 hover:text-gray-600 rounded-xl transition-colors shrink-0">
-              <span class="material-symbols-outlined text-[20px]">add_a_photo</span>
-            </button>
-            <textarea id="dockQueryInput" class="flex-1 bg-transparent border-0 resize-none text-[15px] text-gray-800 placeholder-gray-400 focus:outline-none max-h-28" placeholder="Ask follow-up questions..." rows="1"></textarea>
-            <button onclick="toggleVoiceInput()" class="p-2 text-gray-400 hover:text-gray-600 rounded-xl transition-colors shrink-0">
-              <span id="dock-mic-icon" class="material-symbols-outlined text-[20px]">mic</span>
-            </button>
-            <button onclick="submitDockQuery()" class="w-8 h-8 rounded-xl bg-[#0F3523] text-white hover:bg-km-green-dark flex items-center justify-center transition-all shrink-0">
-              <span class="material-symbols-outlined text-[18px]">arrow_upward</span>
-            </button>
-          </div>
-        </div>
-      </div>
-    </main>
-  </div>
-
-  <!-- =========================================================================
-       AUTH MODAL (Phone → OTP → Onboarding — all steps)
-  ========================================================================== -->
-  <div id="auth-modal" class="fixed inset-0 z-[60] flex items-center justify-center hidden">
-    <!-- Blurred Background -->
-    <div class="absolute inset-0 bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1625246333195-78d9c38ad449?q=80&w=2070&auto=format&fit=crop'); filter: blur(12px) brightness(0.6) sepia(0.3) hue-rotate(80deg);"></div>
-    <div class="absolute inset-0 bg-[#162C21]/60 mix-blend-multiply"></div>
-    
-    <!-- Modal Content Container -->
-    <div class="relative z-10 bg-white rounded-[24px] w-full max-w-[420px] mx-4 shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto">
-
-      <!-- ── STEP 1: Google + Email & Password Auth ───────────── -->
-      <div id="auth-step-credentials" class="p-8 flex flex-col items-center text-center">
-
-        <!-- Top Close Button -->
-        <button type="button" onclick="closeAuthModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-500 flex items-center justify-center transition-colors">
-          <span class="material-symbols-outlined text-[18px]">close</span>
-        </button>
-
-        <div class="w-12 h-12 rounded-xl bg-[#092B1D] text-km-green-light flex items-center justify-center mb-3 mt-1 shadow-sm">
-          <span class="material-symbols-outlined text-[24px]">eco</span>
-        </div>
-        
-        <h2 id="auth-modal-title" class="text-xl font-bold text-[#092B1D] mb-1">Welcome to KrishiMitra</h2>
-        <p id="auth-modal-subtitle" class="text-xs text-gray-500 mb-5 max-w-[280px]">Sign in with your Google account or email</p>
-
-        <!-- Error/Success Messages -->
-        <div id="auth-error-message" class="hidden w-full mb-3 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium text-left flex items-start gap-2">
-        </div>
-        <div id="auth-success-message" class="hidden w-full mb-3 p-3 rounded-xl bg-green-50 border border-green-200 text-green-700 text-xs font-medium text-left">
-        </div>
-
-        <!-- Google Sign-In Button -->
-        <button id="btn-google-auth" onclick="handleGoogleAuth()" type="button" class="w-full h-12 rounded-xl border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 text-sm font-semibold flex items-center justify-center gap-3 transition-colors active:scale-[0.98] shadow-sm mb-4">
-          <svg class="w-5 h-5" viewBox="0 0 24 24">
+        <button id="btn-google-auth" type="button" class="btn btn-full">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
             <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
             <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
             <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
             <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
           </svg>
-          <span>Continue with Google</span>
+          <span data-i18n="continueGoogle">Continue with Google</span>
         </button>
 
-        <!-- Divider -->
-        <div class="relative w-full flex items-center justify-center mb-4">
-          <div class="w-full border-t border-gray-200"></div>
-          <span class="absolute bg-white px-3 text-[11px] text-gray-400 font-medium">or continue with email</span>
-        </div>
+        <div class="divider-line" data-i18n="orEmail">or continue with email</div>
 
-        <!-- Email & Password Form -->
-        <form id="auth-email-form" onsubmit="event.preventDefault(); handleEmailPasswordAuth();" class="w-full text-left">
-          
-          <!-- Email Input -->
-          <div class="mb-3">
-            <label for="auth-email" class="text-xs font-semibold text-gray-600 mb-1 block">Email address</label>
-            <div class="relative flex items-center">
-              <span class="material-symbols-outlined absolute left-3 text-gray-400 text-[18px]">mail</span>
-              <input type="email" id="auth-email" required autocomplete="email" class="w-full h-11 pl-10 pr-4 rounded-xl bg-[#F4F5F0] border border-transparent focus:border-km-green-accent outline-none text-sm text-gray-800 placeholder-gray-400" placeholder="farmer@example.com" />
-            </div>
+        <form id="auth-email-form">
+          <div class="form-group">
+            <label for="auth-email" class="form-label" data-i18n="emailLabel">Email address</label>
+            <input type="email" id="auth-email" required autocomplete="email" class="form-input" placeholder="farmer@example.com" />
           </div>
 
-          <!-- Password Input -->
-          <div class="mb-2">
-            <div class="flex items-center justify-between mb-1">
-              <label for="auth-password" class="text-xs font-semibold text-gray-600">Password</label>
-              <button type="button" id="auth-forgot-link" onclick="handleForgotPassword()" class="text-[11px] text-km-green-primary hover:underline">
-                Forgot password?
-              </button>
-            </div>
-            <div class="relative flex items-center">
-              <span class="material-symbols-outlined absolute left-3 text-gray-400 text-[18px]">lock</span>
-              <input type="password" id="auth-password" required minlength="6" autocomplete="current-password" class="w-full h-11 pl-10 pr-10 rounded-xl bg-[#F4F5F0] border border-transparent focus:border-km-green-accent outline-none text-sm text-gray-800 placeholder-gray-400" placeholder="At least 6 characters" />
-              <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 text-gray-400 hover:text-gray-600 focus:outline-none">
-                <span id="password-toggle-icon" class="material-symbols-outlined text-[18px]">visibility</span>
-              </button>
-            </div>
+          <div class="form-group">
+            <label for="auth-password" class="form-label" data-i18n="passwordLabel">Password</label>
+            <input type="password" id="auth-password" required minlength="6" autocomplete="current-password" class="form-input" placeholder="At least 6 characters" />
           </div>
 
-          <!-- Submit Button -->
-          <button id="btn-email-auth" type="submit" class="w-full h-11 mt-4 rounded-xl bg-[#092B1D] text-white text-sm font-semibold flex items-center justify-center gap-2 hover:bg-[#11402c] transition-colors active:scale-[0.98]">
-            <span id="btn-email-auth-text">Sign In</span>
-            <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+          <div class="error-actions">
+            <button type="button" id="btn-toggle-password" class="btn">
+              <span id="password-toggle-label" data-i18n="showPassword">Show Password</span>
+            </button>
+            <button type="button" id="auth-forgot-link" class="btn">
+              <span data-i18n="forgotPassword">Forgot Password</span>
+            </button>
+          </div>
+
+          <button id="btn-email-auth" type="submit" class="btn btn-primary btn-full" style="margin-top:12px;">
+            <span id="btn-email-auth-text" data-i18n="signIn">Sign In</span>
           </button>
         </form>
 
-        <!-- Toggle Sign In / Sign Up Mode -->
-        <div class="mt-5 text-xs text-gray-500">
-          <span id="auth-toggle-prompt">Don't have an account?</span>
-          <button type="button" id="auth-toggle-btn" onclick="toggleAuthMode()" class="text-[#092B1D] font-bold hover:underline ml-1">
-            Sign Up
+        <div class="divider-line">
+          <span id="auth-toggle-prompt" data-i18n="noAccountPrompt">Don't have an account?</span>
+          <button type="button" id="auth-toggle-btn" class="btn" style="margin-left:6px;">
+            <span data-i18n="signUp">Sign Up</span>
           </button>
         </div>
-
-        <p class="text-[10px] text-gray-400 px-4 leading-relaxed mt-5">
-          By continuing, you agree to our <a href="#" class="underline hover:text-gray-600">Terms of Service</a> and <a href="#" class="underline hover:text-gray-600">Farmer Privacy Policy</a>.
-        </p>
       </div>
 
-      <!-- ── STEP 3: Onboarding ──────────────────────────────── -->
-      <div id="auth-step-onboarding" class="p-8 flex flex-col items-center text-center hidden">
-        
-        <div class="w-12 h-12 rounded-xl bg-[#092B1D] text-km-green-light flex items-center justify-center mb-4 mt-2 shadow-sm">
-          <span class="material-symbols-outlined text-[24px]">person_add</span>
+      <!-- Step 2: Farmer Profile Onboarding -->
+      <div id="auth-step-onboarding" class="hidden">
+        <div class="modal-header">
+          <h2 class="modal-title" data-i18n="completeProfileTitle">Complete Your Profile</h2>
         </div>
-        
-        <h2 class="text-xl font-bold text-[#092B1D] mb-1">Complete Your Profile</h2>
-        <p class="text-xs text-gray-500 mb-6 max-w-[280px]">Help us personalise your agronomic advisory experience</p>
+        <p data-i18n="completeProfileDesc">Save your district so weather forecasts match your farm.</p>
 
-        <div class="w-full space-y-3 text-left">
-          <!-- Name -->
-          <div>
-            <label class="text-xs font-semibold text-gray-600 mb-1 block">Full Name <span class="text-red-400">*</span></label>
-            <input type="text" id="onboard-name" class="w-full h-11 px-4 rounded-xl bg-[#F4F5F0] border border-transparent focus:border-km-green-accent outline-none text-sm placeholder-gray-400" placeholder="e.g. Rajesh Patel" />
-          </div>
+        <div id="onboard-error-message" class="msg-error hidden" role="alert"></div>
 
-          <!-- Age -->
-          <div>
-            <label class="text-xs font-semibold text-gray-600 mb-1 block">Age <span class="text-red-400">*</span></label>
-            <input type="number" id="onboard-age" min="13" max="120" class="w-full h-11 px-4 rounded-xl bg-[#F4F5F0] border border-transparent focus:border-km-green-accent outline-none text-sm placeholder-gray-400" placeholder="e.g. 35" />
-          </div>
-
-          <!-- State -->
-          <div>
-            <label class="text-xs font-semibold text-gray-600 mb-1 block">State <span class="text-red-400">*</span></label>
-            <select id="onboard-state" onchange="onStateChange()" class="w-full h-11 px-4 rounded-xl bg-[#F4F5F0] border border-transparent focus:border-km-green-accent outline-none text-sm text-gray-700 cursor-pointer">
-              <option value="">Select your state</option>
-            </select>
-          </div>
-
-          <!-- District -->
-          <div>
-            <label class="text-xs font-semibold text-gray-600 mb-1 block">District <span class="text-red-400">*</span></label>
-            <select id="onboard-district" disabled class="w-full h-11 px-4 rounded-xl bg-[#F4F5F0] border border-transparent focus:border-km-green-accent outline-none text-sm text-gray-700 cursor-pointer disabled:opacity-50">
-              <option value="">Select your district</option>
-            </select>
-          </div>
-
-          <!-- Preferred Language -->
-          <div>
-            <label class="text-xs font-semibold text-gray-600 mb-1 block">Preferred Language</label>
-            <select id="onboard-language" class="w-full h-11 px-4 rounded-xl bg-[#F4F5F0] border border-transparent focus:border-km-green-accent outline-none text-sm text-gray-700 cursor-pointer">
-              <option value="en">English</option>
-              <option value="hi">हिन्दी (Hindi)</option>
-            </select>
-          </div>
-
-          <!-- Terms & Conditions -->
-          <div class="flex items-start gap-3 pt-2">
-            <input type="checkbox" id="onboard-terms" class="mt-0.5 w-4 h-4 rounded border-gray-300 text-km-green-primary focus:ring-km-green-accent cursor-pointer" />
-            <label for="onboard-terms" class="text-xs text-gray-500 leading-relaxed cursor-pointer">
-              I agree to the <a href="#" class="underline font-semibold text-gray-700 hover:text-km-green-primary">Terms & Conditions</a> and <a href="#" class="underline font-semibold text-gray-700 hover:text-km-green-primary">Privacy Policy</a>. I understand that agronomic advice should be confirmed with local KVK/extension experts before field application.
-            </label>
-          </div>
+        <div class="form-group">
+          <label for="onboard-name" class="form-label" data-i18n="fullNameLabel">Full Name *</label>
+          <input type="text" id="onboard-name" class="form-input" placeholder="e.g. Rajesh Patel" />
         </div>
 
-        <button id="btn-complete-onboarding" onclick="handleOnboardingSubmit()" class="w-full h-12 mt-6 rounded-xl bg-[#092B1D] text-white text-sm font-semibold flex items-center justify-center gap-2 hover:bg-[#11402c] transition-colors active:scale-[0.98]">
-          <span>Start Using KrishiMitra AI</span> <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+        <div class="form-group">
+          <label for="onboard-age" class="form-label" data-i18n="ageLabel">Age *</label>
+          <input type="number" id="onboard-age" min="13" max="120" class="form-input" placeholder="e.g. 35" />
+        </div>
+
+        <div class="form-group">
+          <label for="onboard-state" class="form-label" data-i18n="stateLabel">State *</label>
+          <select id="onboard-state" class="form-select">
+            <option value="">Select your state</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="onboard-district" class="form-label" data-i18n="districtLabel">District *</label>
+          <select id="onboard-district" disabled class="form-select">
+            <option value="">Select your district</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="onboard-language" class="form-label" data-i18n="preferredLanguageLabel">Preferred Language</label>
+          <select id="onboard-language" class="form-select">
+            <option value="en">English</option>
+            <option value="hi">हिंदी (Hindi)</option>
+          </select>
+        </div>
+
+        <div class="checkbox-row">
+          <input type="checkbox" id="onboard-terms" />
+          <label for="onboard-terms" data-i18n="termsLabel">I understand that chemical and fertiliser advice must be verified with my local KVK or agriculture officer before field use.</label>
+        </div>
+
+        <button id="btn-complete-onboarding" type="button" class="btn btn-primary btn-full">
+          <span data-i18n="saveProfile">Save & Continue</span>
         </button>
       </div>
 
-    </div>
-  </div>
-
-
-  <div id="video-modal" class="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 hidden">
-    <div class="bg-white rounded-xl p-6 max-w-lg w-full text-center relative">
-      <button onclick="document.getElementById('video-modal').classList.add('hidden')" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-500 hover:bg-gray-200">
-        <span class="material-symbols-outlined text-[18px]">close</span>
-      </button>
-      <div class="w-16 h-16 mx-auto bg-[#092B1D] text-white rounded-full flex items-center justify-center mb-4">
-        <span class="material-symbols-outlined text-[32px]">play_arrow</span>
-      </div>
-      <h3 class="text-lg font-bold text-gray-900 mb-2">Video Demonstration</h3>
-      <p class="text-gray-500 text-sm">The 2-minute field walkthrough with Hindi & Bengali subtitles will play here.</p>
     </div>
   </div>
 
@@ -718,7 +406,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
-  <!-- App Scripts (order matters) -->
+  <!-- App Scripts -->
   <script src="js/firebase-config.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/app.js"></script>

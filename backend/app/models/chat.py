@@ -30,16 +30,52 @@ class ChatRequest(BaseModel):
     )
     session_id: Optional[str] = Field(
         default=None,
+        min_length=1,
+        max_length=64,
+        pattern=r"^[A-Za-z0-9_-]+$",
         description="Optional client-generated session identifier for conversation tracking.",
     )
+    location: Optional[str] = Field(
+        default=None,
+        max_length=100,
+        description="Optional farmer district or city in India for weather guidance.",
+    )
 
-    @field_validator("question")
+    @field_validator("question", mode="before")
     @classmethod
-    def question_must_not_be_blank(cls, v: str) -> str:
-        """Reject questions that are whitespace-only after stripping."""
-        if not v.strip():
-            raise ValueError("Question must not be blank or whitespace only.")
-        return v.strip()
+    def question_must_not_be_blank(cls, v: object) -> object:
+        """Strip whitespace and validate length after stripping."""
+        if isinstance(v, str):
+            stripped = v.strip()
+            if not stripped:
+                raise ValueError("Question must not be blank or whitespace only.")
+            if len(stripped) < 3:
+                raise ValueError("Question must be at least 3 characters after stripping whitespace.")
+            if len(stripped) > 500:
+                raise ValueError("Question must be at most 500 characters after stripping whitespace.")
+            return stripped
+        return v
+
+    @field_validator("session_id")
+    @classmethod
+    def session_id_must_not_contain_newlines(cls, v: Optional[str]) -> Optional[str]:
+        """Reject newlines or carriage returns that regex $ may otherwise allow."""
+        if v is not None and ("\n" in v or "\r" in v):
+            raise ValueError("session_id must contain only letters, digits, '-' or '_'.")
+        return v
+
+    @field_validator("location", mode="before")
+    @classmethod
+    def strip_and_validate_location(cls, v: object) -> object:
+        """Strip whitespace from location; treat blank strings as None."""
+        if isinstance(v, str):
+            stripped = v.strip()
+            if not stripped:
+                return None
+            if len(stripped) > 100:
+                raise ValueError("Location must be at most 100 characters after stripping whitespace.")
+            return stripped
+        return v
 
 
 class RetrievedDocument(BaseModel):

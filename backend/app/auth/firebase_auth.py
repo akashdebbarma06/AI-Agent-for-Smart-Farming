@@ -4,16 +4,13 @@ KrishiMitra AI — Firebase Authentication Middleware.
 Provides:
   - Firebase Admin SDK initialization
   - FastAPI dependency for verifying Firebase ID tokens
-  - Decoded token model
+  - Fail-closed token validation (401 on invalid tokens, 503 when auth is
+    required but Firebase Admin is not configured)
 
 The Firebase service account credentials can be provided via:
   1. FIREBASE_SERVICE_ACCOUNT_JSON env var (JSON string)
   2. GOOGLE_APPLICATION_CREDENTIALS env var (file path)
-  3. Default credentials (when running on GCP)
-
-If no Firebase credentials are configured, the auth dependency
-will allow requests through but without verified user info.
-This enables gradual rollout and local development.
+  3. Default GCP credentials when running with an explicit project ID
 """
 
 from __future__ import annotations
@@ -22,9 +19,10 @@ import json
 import os
 from typing import Optional
 
-from fastapi import Depends, HTTPException, Request, status
+from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
+from backend.app.config.settings import settings
 from backend.app.utils.logger import get_logger
 
 logger = get_logger(__name__)
@@ -53,12 +51,14 @@ def _init_firebase() -> bool:
         import firebase_admin
         from firebase_admin import credentials as fb_credentials
 
-        # Check if already initialized
+        # Check if already initialized with a valid project/credential
         try:
-            _firebase_app = firebase_admin.get_app()
-            _firebase_available = True
-            logger.info("Firebase Admin SDK already initialized.")
-            return True
+            existing_app = firebase_admin.get_app()
+            if getattr(existing_app, "project_id", None):
+                _firebase_app = existing_app
+                _firebase_available = True
+                logger.info("Firebase Admin SDK already initialized.")
+                return True
         except ValueError:
             pass
 
@@ -74,6 +74,7 @@ def _init_firebase() -> bool:
                 return True
             except (json.JSONDecodeError, ValueError) as e:
                 logger.error("Failed to parse FIREBASE_SERVICE_ACCOUNT_JSON: %s", e)
+                return False
 
         # Try GOOGLE_APPLICATION_CREDENTIALS env var (file path)
         ga_creds = os.environ.get("GOOGLE_APPLICATION_CREDENTIALS", "")
@@ -84,12 +85,23 @@ def _init_firebase() -> bool:
             logger.info("Firebase Admin SDK initialized from GOOGLE_APPLICATION_CREDENTIALS.")
             return True
 
-        # Try default credentials (GCP environment)
+        # Try default credentials only if GCP ADC and a project ID are actually present
         try:
-            _firebase_app = firebase_admin.initialize_app()
-            _firebase_available = True
-            logger.info("Firebase Admin SDK initialized with default credentials.")
-            return True
+            import google.auth
+
+            creds, adc_project = google.auth.default()
+            resolved_project = (
+                adc_project
+                or os.environ.get("FIREBASE_PROJECT_ID")
+                or os.environ.get("GOOGLE_CLOUD_PROJECT")
+            )
+            if creds is not None and resolved_project:
+                _firebase_app = firebase_admin.initialize_app(
+                    options={"projectId": resolved_project}
+                )
+                _firebase_available = True
+                logger.info("Firebase Admin SDK initialized with default credentials.")
+                return True
         except Exception:
             pass
 
@@ -134,31 +146,47 @@ async def get_current_user(
 ) -> Optional[dict]:
     """FastAPI dependency that extracts and verifies the Firebase ID token.
 
-    If the token is present and valid, returns the decoded token dict with keys like:
-        - uid: Firebase user ID
-        - phone_number: Verified phone number
-        - etc.
-
-    If no token is provided or Firebase is not configured, returns None.
-    This allows the app to work without auth during development.
+    Behaviour:
+      - If REQUIRE_AUTH is True and Firebase is not configured: raises 503.
+      - If REQUIRE_AUTH is True and no token is provided: raises 401.
+      - If a token is provided (regardless of REQUIRE_AUTH) and is invalid or
+        unverifiable: raises 401 (never fails open as anonymous).
+      - If REQUIRE_AUTH is False and no token is provided: returns None
+        (anonymous local dev mode).
     """
+    require_auth = bool(getattr(settings, "REQUIRE_AUTH", False))
+
+    if require_auth and not _init_firebase():
+        logger.error("REQUIRE_AUTH is enabled, but Firebase Admin SDK is not configured.")
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Authentication service is not configured.",
+        )
+
     if credentials is None:
+        if require_auth:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Authentication required.",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
         return None
 
-    token = credentials.credentials
+    token = credentials.credentials.strip()
     if not token:
-        return None
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or expired authentication token.",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
 
     decoded = verify_firebase_token(token)
     if decoded is None:
-        # Token was provided but invalid
         logger.warning("Invalid or expired Firebase token received.")
-        # Don't block the request — just return None for now
-        # To enforce auth, uncomment the HTTPException below:
-        # raise HTTPException(
-        #     status_code=status.HTTP_401_UNAUTHORIZED,
-        #     detail="Invalid or expired authentication token.",
-        # )
-        return None
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or expired authentication token.",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
 
     return decoded

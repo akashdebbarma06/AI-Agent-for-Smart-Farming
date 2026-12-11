@@ -23,51 +23,32 @@ router = APIRouter(prefix="/health", tags=["Health"])
     "",
     response_model=HealthStatus,
     summary="Health check",
-    description="Returns operational status of the application and its components.",
+    description="Returns minimal operational status and indexed chunk count.",
 )
 async def health(request: Request) -> HealthStatus:
     """Check that the application and its dependencies are operational."""
-    components: dict = {}
+    chunk_count = 0
+    chroma_ok = False
+    granite_ok = False
 
-    # Check that ChromaDB is reachable and the collection has been populated
+    # Check that ChromaDB is reachable and read the indexed chunk count
     try:
         rag_pipeline = request.app.state.rag_pipeline
-        chunk_count = rag_pipeline._retriever._vector_store.count
-        components["chroma"] = {
-            "status": "ok",
-            "collection": request.app.state.chroma_collection_name,
-            "chunks_indexed": chunk_count,
-            "rag_min_relevance_score": getattr(request.app.state, "rag_min_relevance_score", 0.4),
-            "note": "Run scripts/ingest_knowledge_base.py if chunks_indexed is 0."
-            if chunk_count == 0
-            else None,
-        }
+        chunk_count = int(rag_pipeline._retriever._vector_store.count)
+        chroma_ok = True
     except Exception as exc:  # noqa: BLE001
         logger.warning("Health check — ChromaDB error: %s", exc)
-        components["chroma"] = {"status": "error", "detail": str(exc)}
 
-    # Check that GraniteService is configured (credentials present)
+    # Check that GraniteService is configured
     try:
         granite_service = request.app.state.granite_service
-        components["granite"] = {
-            "status": "configured",
-            "model": request.app.state.granite_model_id,
-            "note": "Granite is configured but not called during health check to avoid API usage.",
-        }
-        _ = granite_service  # Confirm attribute exists on app.state
+        granite_ok = granite_service is not None
     except Exception as exc:  # noqa: BLE001
         logger.warning("Health check — Granite config error: %s", exc)
-        components["granite"] = {"status": "error", "detail": str(exc)}
 
-    # Overall status is "ok" only if all components report ok/configured
-    overall_status = (
-        "ok"
-        if all(c.get("status") in ("ok", "configured") for c in components.values())
-        else "degraded"
-    )
+    overall_status = "ok" if (chroma_ok and granite_ok) else "degraded"
 
     return HealthStatus(
         status=overall_status,
-        version="1.0.0",
-        components=components,
+        chunks_indexed=chunk_count,
     )

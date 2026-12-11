@@ -23,8 +23,10 @@ services:
         value: krishimitra_kb
       - key: LOG_LEVEL
         value: INFO
+      - key: REQUIRE_AUTH
+        value: "true"
       - key: CORS_ORIGINS
-        value: '["*"]'
+        sync: false # Set to your frontend domain JSON array, e.g. ["https://your-app.vercel.app"]
       - key: IBM_WATSONX_API_KEY
         sync: false # Prompts you for secret value in Render dashboard
       - key: IBM_WATSONX_PROJECT_ID

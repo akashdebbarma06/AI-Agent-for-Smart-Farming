@@ -20,6 +20,9 @@ from backend.app.utils.logger import get_logger
 
 logger = get_logger(__name__)
 
+MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024  # 5 MB
+MAX_PDF_PAGES = 200
+
 
 class RawDocument(TypedDict):
     """A single loaded document before chunking."""
@@ -37,6 +40,7 @@ def _load_pdf_file(path: Path) -> str:
     """Extract all text from a PDF file page by page.
 
     Uses pypdf — no OCR; only works on text-based PDFs.
+    Skips PDFs exceeding MAX_PDF_PAGES pages.
     """
     try:
         from pypdf import PdfReader  # Lazy import — only needed for PDFs
@@ -45,6 +49,16 @@ def _load_pdf_file(path: Path) -> str:
         return ""
 
     reader = PdfReader(str(path))
+    num_pages = len(reader.pages)
+    if num_pages > MAX_PDF_PAGES:
+        logger.warning(
+            "Skipping PDF exceeding %d-page limit (%d pages): %s",
+            MAX_PDF_PAGES,
+            num_pages,
+            path,
+        )
+        return ""
+
     pages = [page.extract_text() or "" for page in reader.pages]
     return "\n\n".join(pages)
 
@@ -60,6 +74,10 @@ def load_documents_from_directory(directory: str | Path) -> List[RawDocument]:
     """Recursively load all supported documents from *directory*.
 
     Supported formats: .md, .txt, .pdf
+    Enforces security and resource limits:
+      - Does not follow symlinks outside *directory*
+      - Skips files larger than MAX_FILE_SIZE_BYTES (5 MB)
+      - Skips PDFs with more than MAX_PDF_PAGES (200) pages
 
     Args:
         directory: Path to the root directory containing knowledge-base files.
@@ -74,28 +92,57 @@ def load_documents_from_directory(directory: str | Path) -> List[RawDocument]:
 
     documents: List[RawDocument] = []
 
-    for file_path in sorted(root.rglob("*")):
-        if not file_path.is_file():
-            continue
+    for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
+        dirnames.sort()
+        filenames.sort()
+        current_dir = Path(dirpath)
 
-        suffix = file_path.suffix.lower()
-        loader = _LOADERS.get(suffix)
-        if loader is None:
-            continue  # Skip unsupported file types silently
+        for filename in filenames:
+            file_path = current_dir / filename
 
-        try:
-            content = loader(file_path)
-            if not content.strip():
-                logger.debug("Skipping empty file: %s", file_path)
+            try:
+                resolved = file_path.resolve()
+            except OSError as exc:
+                logger.warning("Skipping unresolvable path %s: %s", file_path, exc)
                 continue
 
-            # Use relative path as the human-readable source name
-            source = str(file_path.relative_to(root))
-            documents.append({"content": content, "source": source})
-            logger.debug("Loaded document: %s (%d chars)", source, len(content))
+            if not resolved.is_relative_to(root):
+                logger.warning(
+                    "Skipping symlink pointing outside %s: %s", root, file_path
+                )
+                continue
 
-        except Exception as exc:  # noqa: BLE001
-            logger.warning("Failed to load %s: %s", file_path, exc)
+            if not resolved.is_file():
+                continue
+
+            suffix = file_path.suffix.lower()
+            loader = _LOADERS.get(suffix)
+            if loader is None:
+                continue  # Skip unsupported file types silently
+
+            try:
+                file_size = resolved.stat().st_size
+                if file_size > MAX_FILE_SIZE_BYTES:
+                    logger.warning(
+                        "Skipping file exceeding %d-byte limit (%d bytes): %s",
+                        MAX_FILE_SIZE_BYTES,
+                        file_size,
+                        file_path,
+                    )
+                    continue
+
+                content = loader(resolved)
+                if not content.strip():
+                    logger.debug("Skipping empty file: %s", file_path)
+                    continue
+
+                # Use relative path as the human-readable source name
+                source = str(file_path.relative_to(root))
+                documents.append({"content": content, "source": source})
+                logger.debug("Loaded document: %s (%d chars)", source, len(content))
+
+            except Exception as exc:  # noqa: BLE001
+                logger.warning("Failed to load %s: %s", file_path, exc)
 
     logger.info("Loaded %d documents from %s", len(documents), root)
     return documents

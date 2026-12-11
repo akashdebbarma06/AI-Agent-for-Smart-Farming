@@ -25,6 +25,9 @@ const DEFAULT_FIREBASE_CONFIG = {
  * Returns true if initialization succeeded, false otherwise.
  */
 async function ensureFirebaseInitialized() {
+  if (typeof firebase === "undefined") {
+    return false;
+  }
   if (firebase.apps && firebase.apps.length > 0) {
     firebaseAuth = firebase.auth();
     firebaseDB = firebase.firestore();
@@ -52,6 +55,8 @@ async function ensureFirebaseInitialized() {
 
       if (res.ok) {
         const remoteConfig = await res.json();
+        window.__REQUIRE_AUTH__ = Boolean(remoteConfig && remoteConfig.requireAuth);
+        window.dispatchEvent(new CustomEvent("krishimitra:config-ready", { detail: remoteConfig }));
         if (remoteConfig && remoteConfig.apiKey && remoteConfig.apiKey.trim().length > 0) {
           config = remoteConfig;
         }
