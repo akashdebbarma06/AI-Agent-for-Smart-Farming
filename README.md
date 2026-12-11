@@ -357,10 +357,10 @@ cp .env.example .env
 ### 3 — Ingest the knowledge base
 
 ```bash
-python scripts/ingest_knowledge_base.py
+python scripts/ingest_knowledge_base.py --reset
 ```
 
-This loads all documents from `data/knowledge_base/`, chunks them, embeds via IBM watsonx.ai, and stores in ChromaDB. Run once; idempotent on repeated runs.
+This clears any stale collection chunks, loads all documents from `data/knowledge_base/`, chunks them, embeds via IBM watsonx.ai, and stores them in ChromaDB.
 
 ### 4 — Start the backend
 
@@ -484,7 +484,7 @@ pytest backend/tests/ -v --tb=short
 
 ### Current Limitations
 
-- **Mandi prices are not connected to a live feed yet** — the Mandi tool honestly states live prices are unavailable and points farmers to AGMARKNET (`https://agmarknet.gov.in`) and e-NAM (`https://www.enam.gov.in`); the static sample document in `data/knowledge_base/market/` is marked `DEMO DATA — SAMPLE ONLY`
+- **Mandi prices are not connected to a live feed yet** — the Mandi tool honestly states live prices are unavailable and points farmers to AGMARKNET (`https://agmarknet.gov.in`) and e-NAM (`https://www.enam.gov.in`); sample price tables have been removed and [data/knowledge_base/market/mandi_price_guide.md](data/knowledge_base/market/mandi_price_guide.md) explains how to check official rates
 - **Weather relies on Open-Meteo availability** — if the farmer does not provide a district/location or Open-Meteo is unreachable, the assistant asks for the district or reports unavailability
 - **Conversation history is not maintained** — each chat turn is stateless; context from prior messages is not carried forward
 - ChromaDB runs as a **local persistent store** — not a distributed or production-grade vector database

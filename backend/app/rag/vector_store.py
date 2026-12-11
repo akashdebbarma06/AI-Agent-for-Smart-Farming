@@ -68,6 +68,21 @@ class ChromaVectorStore:
         """Return the number of chunks currently stored in the collection."""
         return self._collection.count()
 
+    def reset_collection(self) -> int:
+        """Delete and recreate the ChromaDB collection, returning previous chunk count."""
+        previous_count = self._collection.count()
+        self._client.delete_collection(name=settings.CHROMA_COLLECTION_NAME)
+        self._collection = self._client.get_or_create_collection(
+            name=settings.CHROMA_COLLECTION_NAME,
+            metadata={"hnsw:space": "cosine"},
+        )
+        logger.info(
+            "Reset ChromaDB collection '%s' (removed %d stale chunks).",
+            settings.CHROMA_COLLECTION_NAME,
+            previous_count,
+        )
+        return previous_count
+
     def upsert_chunks(
         self,
         chunks: List[Dict[str, Any]],

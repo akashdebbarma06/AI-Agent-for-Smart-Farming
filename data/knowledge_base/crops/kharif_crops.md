@@ -1,81 +1,34 @@
-# Kharif Season Crop Guide
+# Kharif Crops Guide
+> Source: Dept of Agriculture, Tripura & ICAR-IISS (2026 GFR) & ICAR Tripura
+> Source URL: https://agri.tripura.gov.in/climate-tripura
+> Last updated: December 2026
+> Region: Tripura / Northeast India
+> Also called: Kharif Fasal, Aush, Aman, Dhan, Makka, Arhar (खरीफ फसल, औश, अमन, धान, मक्का, अरहर, मूंगफली)
 
-> **Source:** KrishiMitra AI Knowledge Base — Agricultural Reference Document  
-> **Domain:** Crop Recommendations
+## Kharif Season — Sowing Windows in Tripura
+Per Dept of Agriculture, Tripura (`https://agri.tripura.gov.in/climate-tripura`, ~2,200 mm rain/yr; monsoon ~1st week June; summer 17.8–35.6°C):
+- **1st Kharif (Aush, Apr–Jun):** Aus Paddy, Sesamum (Til), Jute, Mesta, Cotton.
+- **2nd Kharif (Aman, Jul–Sep):** Aman Paddy, Maize, Sorghum, Finger Millet, Kharif Moong, Blackgram, Cowpea, Arhar, Rajmash, Soybean, Groundnut.
 
----
+## Kharif Paddy (Dhan / धान) — Tripura Overview
+Grown on *tilla* uplands (*Aush*) and *lunga* lowlands (*Aman*) (`https://agri.tripura.gov.in/package-and-practices`):
+- **Varieties (`https://icar.org.in/`):** *Ranjit*, *Swarna-Sub1*, *Gomati*, *Naveen*, *Tripura Khara-1/2*, *Tripura Aus*, *Tripura Nirogi*.
+- **NPK Dose:** **50 : 30 : 20 kg/ha** (ICAR-IISS 2026) + Soil Health Card lime; verify with KVK.
 
-## What is the Kharif Season?
+## Kharif Maize (Makka / मक्का) — Drainage and Nutrients
+Grown on well-drained *tilla* uplands and plains (`https://agri.tripura.gov.in/package-and-practices`):
+- **Drainage:** Maize fails under waterlogging; sow on ridges with monsoon drains.
+- **INM (`https://iiss.res.in/downloads/2026/GFR_Rice_Wheat_maize_Sugarcane.pdf`):** FYM @ 5 t/ha + *Azotobacter* + PSB saves ~20–30 N, 5–10 P2O5, 10–15 K2O kg/ha; split urea. Confirm doses with KVK.
 
-The Kharif season runs from **June to October** in India, coinciding with the southwest monsoon. Crops are sown at the beginning of the rains and harvested in autumn. Kharif crops require warm temperatures, moderate to heavy rainfall, and long daylight hours.
+## Kharif Pulses (Arhar, Moong, Blackgram, Soybean) — Care
+Tripura 2nd Kharif lists Arhar, Moong, Blackgram (*Mashkolai*), Cowpea, Rajmash, and Soybean:
+- **Drainage & Seeds:** Use well-drained plots; treat seed with *Trichoderma* first if needed, then *Rhizobium* + PSB last in shade; skip heavy urea.
+- **INM Saving (ICAR-IISS 2026):** *Rhizobium* + PSB + Vermicompost @ 2 t/ha supplies ~20–40 kg N/ha. Verify mixes with KVK.
 
----
+## Kharif Groundnut and Sesamum (Mungfali & Til) — Care
+Listed in Tripura's official Kharif package (`https://agri.tripura.gov.in/package-and-practices`):
+- **Drainage:** Plant on well-drained sandy-loam *tilla* lands so pods do not rot.
+- **Acid Soil Care:** Check Soil Health Card (`https://soilhealth.dac.gov.in/`) for lime/calcium needs before pegging in Tripura soils; confirm rates with KVK.
 
-## Major Kharif Crops
-
-### 1. Paddy (Rice)
-- **Suitable Soil:** Clayey or loamy soil that retains water well; alluvial soil is ideal
-- **Rainfall Requirement:** 100–200 cm per season
-- **Sowing Time:** June–July (transplanting after 25–30 days of nursery)
-- **Harvest Time:** October–November
-- **Key States:** West Bengal, Punjab, Uttar Pradesh, Andhra Pradesh, Tamil Nadu
-- **Notes:** Paddy requires standing water (puddled fields) during the vegetative stage. Avoid waterlogging during flowering.
-
-### 2. Maize (Corn)
-- **Suitable Soil:** Well-drained loamy or sandy-loam soil; pH 6.0–7.5
-- **Rainfall Requirement:** 60–90 cm; supplemental irrigation needed in dry spells
-- **Sowing Time:** June–July
-- **Harvest Time:** September–October
-- **Key States:** Karnataka, Rajasthan, Madhya Pradesh, Bihar, Uttar Pradesh
-- **Notes:** Maize does not tolerate waterlogging. Apply a nitrogenous fertiliser top-dressing 30 days after sowing.
-
-### 3. Cotton
-- **Suitable Soil:** Black cotton soil (Vertisol); deep, well-drained
-- **Rainfall Requirement:** 50–100 cm; drought-tolerant once established
-- **Sowing Time:** May–June (early sowing improves yield)
-- **Harvest Time:** November–January (picking done in stages)
-- **Key States:** Maharashtra, Gujarat, Telangana, Punjab, Haryana
-- **Notes:** Cotton is highly sensitive to boll weevil and bollworm. Scout fields weekly during boll formation.
-
-### 4. Soybean
-- **Suitable Soil:** Well-drained clayey-loam; pH 6.0–7.0
-- **Rainfall Requirement:** 60–80 cm; sensitive to drought at flowering
-- **Sowing Time:** June–July (after first good rains)
-- **Harvest Time:** October
-- **Key States:** Madhya Pradesh, Maharashtra, Rajasthan
-- **Notes:** Inoculate seeds with *Rhizobium japonicum* to enhance nitrogen fixation. Avoid over-irrigation.
-
-### 5. Groundnut (Peanut)
-- **Suitable Soil:** Sandy loam or light soils with good drainage; pH 6.0–6.5
-- **Rainfall Requirement:** 50–75 cm
-- **Sowing Time:** June–July
-- **Harvest Time:** September–October
-- **Key States:** Gujarat, Andhra Pradesh, Tamil Nadu, Karnataka, Rajasthan
-- **Notes:** Calcium is critical during pegging stage. Apply gypsum at 200 kg/ha before first rain after sowing.
-
-### 6. Bajra (Pearl Millet)
-- **Suitable Soil:** Sandy to loamy; highly drought-tolerant; pH 6.5–8.0
-- **Rainfall Requirement:** 40–60 cm; grows well in low-rainfall regions
-- **Sowing Time:** June–July
-- **Harvest Time:** September–October
-- **Key States:** Rajasthan, Maharashtra, Gujarat, Haryana, Uttar Pradesh
-- **Notes:** Bajra is the most drought-resistant grain crop suitable for arid and semi-arid zones.
-
----
-
-## Season-Wise Selection Summary
-
-| Crop | Soil Type | Rainfall (cm) | Special Requirement |
-|------|-----------|---------------|---------------------|
-| Paddy | Clay/Alluvial | 100–200 | Waterlogging tolerance |
-| Maize | Loamy | 60–90 | Good drainage |
-| Cotton | Black cotton | 50–100 | Deep soil |
-| Soybean | Clayey-loam | 60–80 | Rhizobium inoculation |
-| Groundnut | Sandy loam | 50–75 | Calcium supplement |
-| Bajra | Sandy/Loamy | 40–60 | Low rainfall suitable |
-
----
-
-## Advisory Note
-
-Crop selection should always be confirmed with local Krishi Vigyan Kendra (KVK) advisors, as variety performance can vary significantly by district, elevation, and local microclimate.
+## Kharif Crops — Non-Tripura Arid Crops Pending Local Sources
+Specific state NPK doses or threshold tables for dryland cotton and bajra are not sourced in Tripura's humid-subtropical package. Farmers outside Northeast India growing cotton or bajra should consult their State Agricultural University (SAU) or local KVK for verified district packages.
