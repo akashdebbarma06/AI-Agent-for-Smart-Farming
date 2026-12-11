@@ -106,8 +106,8 @@ The diagram below shows two flows: the per-request runtime path and the one-time
 | Data validation | Pydantic v2 + pydantic-settings | `>=2.7.0` |
 | LLM service | IBM watsonx.ai SDK (`ibm-watsonx-ai`) | `>=1.0.0` |
 | Vector database | ChromaDB (persistent local) | `>=0.5.0` |
-| Text splitting | LangChain text splitters | `>=0.2.0` |
-| PDF parsing | pypdf | `>=4.2.0` |
+| Text splitting | LangChain text splitters | `>=1.1.2` |
+| PDF parsing | pypdf | `>=7.0.0` |
 | Authentication | Firebase Admin SDK | `>=6.5.0` |
 
 ### Frontend
@@ -442,6 +442,9 @@ Returns Firebase web client configuration (populated from server-side environmen
 All tests are in `backend/tests/`. No real IBM API calls are made — `GraniteService`, `WatsonxEmbedder`, and `ChromaVectorStore` are mocked at service boundaries.
 
 ```bash
+# Install dev/test dependencies first
+pip install -r backend/requirements-dev.txt
+
 # Run all tests
 pytest backend/tests/ -v
 

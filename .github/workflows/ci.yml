@@ -21,13 +21,46 @@ jobs:
     - name: Install dependencies
       run: |
         python -m pip install --upgrade pip
-        pip install -r backend/requirements.txt
-        pip install pytest pytest-cov pip-audit
-    - name: Security audit (pip-audit)
-      run: pip-audit
+        pip install -r backend/requirements.txt -r backend/requirements-dev.txt
     - name: Run tests
       run: |
         export PYTHONPATH=.
         export IBM_WATSONX_API_KEY=dummy
         export IBM_WATSONX_PROJECT_ID=dummy
         pytest backend/tests/ -v
+
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+    - name: Install pip-audit
+      run: |
+        python -m pip install --upgrade pip
+        pip install pip-audit
+    - name: Audit production dependencies (pip-audit)
+      run: |
+        # Specific ignores only for advisories with no fixed version available on PyPI
+        # and not exploitable in KrishiMitra's architecture. Audit fails on any new vuln.
+        IGNORE_VULNS=(
+          # PYSEC-2026-311 (CVE-2026-45829, chromadb 1.5.9, no fix available): pre-auth RCE on Chroma server /api/v2/collections endpoint; KrishiMitra uses embedded PersistentClient and exposes no Chroma HTTP server. Review by: 2027-03-11
+          --ignore-vuln PYSEC-2026-311
+          # PYSEC-2026-3813 (CVE-2026-45830, chromadb 1.5.9, no fix available): Chroma server cross-tenant authorization bypass; KrishiMitra uses single-tenant embedded PersistentClient only. Review by: 2027-03-11
+          --ignore-vuln PYSEC-2026-3813
+          # PYSEC-2026-3814 (CVE-2026-45833, chromadb 1.5.9, no fix available): Chroma server authenticated /api/v2/collections code injection; KrishiMitra uses embedded PersistentClient and exposes no Chroma HTTP server. Review by: 2027-03-11
+          --ignore-vuln PYSEC-2026-3814
+          # PYSEC-2026-3815 (CVE-2026-45831, chromadb 1.5.9, no fix available): Chroma server SimpleRBACAuthorizationProvider cross-tenant bypass; KrishiMitra does not run Chroma server or RBAC. Review by: 2027-03-11
+          --ignore-vuln PYSEC-2026-3815
+          # PYSEC-2026-4403 (CVE-2026-111182, orjson 3.13.0, no fix available yet; published 2026-12-10, transitive via chromadb/langsmith): orjson.loads() key-hash collision; KrishiMitra never calls orjson.loads() (FastAPI uses stdlib json; chromadb uses it only in HTTP client). Review by: 2027-01-15
+          --ignore-vuln PYSEC-2026-4403
+          # PYSEC-2026-4404 (CVE-2026-111186, orjson 3.13.0, no fix available yet; published 2026-12-10, transitive via chromadb/langsmith): orjson.dumps() compact list/tuple overflow; KrishiMitra does not use orjson.dumps() or ORJSONResponse. Review by: 2027-01-15
+          --ignore-vuln PYSEC-2026-4404
+          # PYSEC-2026-4405 (CVE-2026-111189, orjson 3.13.0, no fix available yet; published 2026-12-10, transitive via chromadb/langsmith): orjson.loads() freed memoryview read; KrishiMitra never calls orjson.loads(). Review by: 2027-01-15
+          --ignore-vuln PYSEC-2026-4405
+          # PYSEC-2026-4406 (CVE-2026-120506, orjson 3.13.0, no fix available yet; published 2026-12-08, transitive via chromadb/langsmith): orjson.dumps() nested-array overflow; KrishiMitra does not use orjson.dumps() or ORJSONResponse. Review by: 2027-01-15
+          --ignore-vuln PYSEC-2026-4406
+        )
+        pip-audit -r backend/requirements.txt "${IGNORE_VULNS[@]}"

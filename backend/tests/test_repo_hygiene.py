@@ -95,9 +95,40 @@ def test_ci_workflow_has_read_permissions_and_pip_audit():
         (REPO_ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
     )
     assert ci_data.get("permissions") == {"contents": "read"}
-    steps = ci_data["jobs"]["test"]["steps"]
-    run_cmds = "\n".join(step.get("run", "") for step in steps)
-    assert "pip-audit" in run_cmds
+
+    jobs = ci_data["jobs"]
+    assert "test" in jobs and "audit" in jobs
+
+    test_job = jobs["test"]
+    assert not test_job.get("needs")
+    test_cmds = "\n".join(step.get("run", "") for step in test_job["steps"])
+    assert "pip-audit" not in test_cmds
+    assert "backend/requirements-dev.txt" in test_cmds
+    assert "pytest backend/tests/" in test_cmds
+
+    audit_job = jobs["audit"]
+    assert not audit_job.get("continue-on-error")
+    assert all(not step.get("continue-on-error") for step in audit_job["steps"])
+    audit_cmds = "\n".join(step.get("run", "") for step in audit_job["steps"])
+    assert "pip-audit -r backend/requirements.txt" in audit_cmds
+
+
+def test_production_requirements_exclude_dev_tools_and_pin_fixed_deps():
+    for req_path in (REPO_ROOT / "requirements.txt", REPO_ROOT / "backend" / "requirements.txt"):
+        text = req_path.read_text(encoding="utf-8")
+        lines = [
+            line.strip().lower()
+            for line in text.splitlines()
+            if line.strip() and not line.strip().startswith("#")
+        ]
+        assert not any(line.startswith("pytest") for line in lines), req_path.name
+        assert any(line.startswith("pypdf>=7.0.0") for line in lines), req_path.name
+        assert any(line.startswith("langchain-text-splitters>=1.1.2") for line in lines), req_path.name
+
+    dev_text = (REPO_ROOT / "backend" / "requirements-dev.txt").read_text(encoding="utf-8").lower()
+    assert "pytest>=" in dev_text
+    assert "pytest-asyncio>=" in dev_text
+    assert "pytest-cov>=" in dev_text
 
 
 def test_readme_documents_security_controls_and_removes_stub_weather_claims():
