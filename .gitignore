@@ -1,7 +1,7 @@
 # KrishiMitra AI
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
 __pycache__/
 *.py[cod]
 *$py.class
@@ -17,7 +17,8 @@ venv/
 .venv/
 ENV/
 env/
-# data/chroma_db/ (Included so deployed cloud servers have pre-indexed ICAR chunks)
+data/chroma_db/*
+!data/chroma_db/.gitkeep
 .pytest_cache/
 .coverage
 htmlcov/
@@ -32,6 +33,5 @@ Thumbs.db
 logs/
 *.tar.gz
 *.zip
-test_*.py
 response*.json
 frontend/js/firebase-config.local.js
