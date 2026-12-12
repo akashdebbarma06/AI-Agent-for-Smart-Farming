@@ -159,6 +159,8 @@ function makeElement(tag, id) {
     querySelector(sel) {
       if (sel === ".speak-btn") return el._speakBtn;
       if (sel === ".copy-btn") return el._copyBtn;
+      if (sel === ".sources-toggle-btn") return el._sourcesToggleBtn;
+      if (sel === ".sources-box") return el._sourcesBox;
       if (sel === ".speak-btn-label") return el._speakLabel;
       if (sel === ".loading-status-text") return el._loadingStatusText;
       if (sel === ".cancel-req-btn") return el._cancelBtn;
@@ -182,6 +184,11 @@ function makeElement(tag, id) {
         el._speakBtn._speakLabel = el._speakLabel;
       }
       if (val.includes("copy-btn")) el._copyBtn = makeElement("button");
+      if (val.includes("sources-toggle-btn")) el._sourcesToggleBtn = makeElement("button");
+      if (val.includes("sources-box")) {
+        el._sourcesBox = makeElement("div");
+        el._sourcesBox.classList.add("hidden");
+      }
       if (val.includes("loading-status-text")) el._loadingStatusText = makeElement("p");
       if (val.includes("cancel-req-btn")) el._cancelBtn = makeElement("button");
       if (val.includes("err-retry-btn")) el._retryBtn = makeElement("button");
@@ -344,6 +351,47 @@ async function runAsyncChecks() {
   const hasMessagesAfterNew = byId["app-shell"].classList.contains("has-messages");
   const rowsAfterNew = byId["agroQueryInput"].rows;
 
+  // 4. Safe Markdown Table + duplicate Caution/Sources removal + deduped collapsible Sources(n)
+  const doseHtml = sandbox.parseMarkdownAgronomy(
+    "**Direct Answer:**\nApply Urea carefully.\n\n**Dose Table:**\n| Stage | Urea | Notes |\n| --- | --- | --- |\n| Basal | 10 kg | <script>xss()</script> |\n\n**Important Caution:**\nDuplicate model caution.\n\n**Sources Used:**\n- npk_guide.md"
+  );
+
+  byId["chat-stream"].children = [];
+  sandbox.appendParsedAIMessage(
+    "**Direct Answer:**\nSpray fungicide.\n\n**Important Caution:**\nVerify carefully.",
+    [
+      { source: "pest_disease/tomato_pests.md", score: 0.78 },
+      { source: "pest_disease/tomato_pests.md", score: 0.91 },
+    ]
+  );
+  const dedupCard = byId["chat-stream"].children[0];
+  const hiddenBeforeClick = dedupCard._sourcesBox.classList.contains("hidden");
+  dedupCard._sourcesToggleBtn.click();
+  const hiddenAfterClick = dedupCard._sourcesBox.classList.contains("hidden");
+
+  byId["chat-stream"].children = [];
+  sandbox.appendParsedAIMessage("Namaste! How can I help?", []);
+  const greetingCard = byId["chat-stream"].children[0];
+
+  // 5. Devanagari question with English UI sends language="hi" without changing UI toggle
+  const firstFetchPayload = JSON.parse(fetchCalls[0].opts.body);
+  fetchCalls.length = 0;
+  sandbox.changeLanguage("en");
+  await sandbox.processAIQuery("एक बीघा धान में कितना यूरिया डालें?");
+  const hindiAutoPayload = JSON.parse(fetchCalls[0].opts.body);
+
+  // 6. District picker pre-fills State and enables/pre-fills District
+  sandbox.saveGuestLocation("Sepahijala, Tripura");
+  byId["loc-district"].disabled = true;
+  sandbox.openLocationModal();
+  const prefilledState = byId["loc-state"].value;
+  const prefilledDistrict = byId["loc-district"].value;
+  const prefilledDistrictDisabled = byId["loc-district"].disabled;
+
+  // 7. Cached name hint prevents "Namaste, Farmer" flash on reload
+  sandbox.saveLastUserHint("Akash");
+  const cachedGreeting = sandbox.getFarmerFirstName();
+
   console.log(JSON.stringify({
     xssHtml,
     cardHtml: card.innerHTML,
@@ -352,7 +400,7 @@ async function runAsyncChecks() {
     hiPlaceholder,
     hiWeatherPrompt,
     savedLoc,
-    fetchPayload: JSON.parse(fetchCalls[0].opts.body),
+    fetchPayload: firstFetchPayload,
     hasMessagesAfterSubmit,
     rowsAfterSubmit,
     scrollOnAnswer,
@@ -367,6 +415,17 @@ async function runAsyncChecks() {
     recoveredClass,
     hasMessagesAfterNew,
     rowsAfterNew,
+    doseHtml,
+    dedupCardHtml: dedupCard.innerHTML,
+    hiddenBeforeClick,
+    hiddenAfterClick,
+    hasSourcesBtnOnGreeting: Boolean(greetingCard._sourcesToggleBtn),
+    hindiAutoPayload,
+    uiLanguageAfterHindiQuery: byId["agroQueryInput"].placeholder,
+    prefilledState,
+    prefilledDistrict,
+    prefilledDistrictDisabled,
+    cachedGreeting,
   }));
 }
 
@@ -422,3 +481,30 @@ runAsyncChecks();
     # New Question resets app-shell compact state
     assert data["hasMessagesAfterNew"] is False
     assert data["rowsAfterNew"] == 3
+
+    # Safe Markdown table + duplicate Caution/Sources stripped
+    assert '<table class="md-table">' in data["doseHtml"]
+    assert "<th>Stage</th>" in data["doseHtml"]
+    assert "&lt;script&gt;xss()&lt;/script&gt;" in data["doseHtml"]
+    assert "Duplicate model caution." not in data["doseHtml"]
+    assert "npk_guide.md" not in data["doseHtml"]
+    assert data["doseHtml"].count("caution-box") == 1
+
+    # Deduped collapsible Sources (n) button + no button on greetings
+    assert "Sources (1)" in data["dedupCardHtml"]
+    assert "0.91" in data["dedupCardHtml"]
+    assert "0.78" not in data["dedupCardHtml"]
+    assert data["hiddenBeforeClick"] is True
+    assert data["hiddenAfterClick"] is False
+    assert data["hasSourcesBtnOnGreeting"] is False
+
+    # Devanagari auto-detect + district pre-fill + cached greeting
+    assert data["hindiAutoPayload"]["language"] == "hi"
+    assert "Type your farming question" in data["uiLanguageAfterHindiQuery"]
+    assert data["prefilledState"] == "Tripura"
+    assert data["prefilledDistrict"] == "Sepahijala"
+    assert data["prefilledDistrictDisabled"] is False
+    assert data["cachedGreeting"] == "Akash"
+
+    # No stray user-greeting bar
+    assert 'id="user-greeting"' not in INDEX_HTML_PATH.read_text(encoding="utf-8")

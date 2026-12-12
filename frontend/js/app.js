@@ -445,6 +445,10 @@ function getFarmerFirstName() {
     const first = String(currentUser.displayName).trim().split(/\s+/)[0];
     if (first) return first;
   }
+  if (typeof getCachedFirstName === "function") {
+    const cached = getCachedFirstName();
+    if (cached) return cached;
+  }
   return currentLanguage === "hi" ? "किसान जी" : "Farmer";
 }
 
@@ -549,9 +553,41 @@ function syncLocationUI() {
 
 function openLocationModal() {
   const modal = document.getElementById("location-modal");
+  const stateSel = document.getElementById("loc-state");
+  const distSel = document.getElementById("loc-district");
   const customInput = document.getElementById("loc-custom");
-  if (customInput && typeof getFarmerLocation === "function") {
-    customInput.value = getFarmerLocation();
+  const fullLoc = typeof getFarmerLocation === "function" ? getFarmerLocation() : "";
+
+  let savedState = "";
+  let savedDistrict = "";
+  if (typeof currentUserProfile !== "undefined" && currentUserProfile) {
+    savedState = String(currentUserProfile.state || "").trim();
+    savedDistrict = String(currentUserProfile.district || "").trim();
+  }
+  if ((!savedState || !savedDistrict) && fullLoc && fullLoc.includes(",")) {
+    const parts = fullLoc.split(",");
+    if (!savedDistrict) savedDistrict = parts[0].trim();
+    if (!savedState) savedState = parts.slice(1).join(",").trim();
+  }
+
+  if (stateSel && savedState) {
+    const hasState =
+      typeof INDIAN_STATES_DISTRICTS !== "undefined" &&
+      Object.prototype.hasOwnProperty.call(INDIAN_STATES_DISTRICTS, savedState);
+    if (hasState) {
+      stateSel.value = savedState;
+      if (typeof populateDistrictSelect === "function") {
+        populateDistrictSelect("loc-state", "loc-district");
+      }
+      if (distSel && savedDistrict) {
+        distSel.disabled = false;
+        distSel.value = savedDistrict;
+      }
+    }
+  }
+
+  if (customInput) {
+    customInput.value = fullLoc;
   }
   modal?.classList.remove("hidden");
   document.getElementById("loc-state")?.focus();
@@ -834,6 +870,13 @@ function ensureStreamVisible() {
   enterChatMode();
 }
 
+function detectEffectiveLanguage(question, fallbackLang) {
+  if (/[\u0900-\u097F]/.test(String(question || ""))) {
+    return "hi";
+  }
+  return fallbackLang === "hi" ? "hi" : "en";
+}
+
 async function processAIQuery(query, replaceTarget = null) {
   if (isWaiting) return;
   isWaiting = true;
@@ -893,7 +936,8 @@ async function processAIQuery(query, replaceTarget = null) {
       if (token) headers["Authorization"] = "Bearer " + token;
     }
 
-    const payload = { question: query, language: currentLanguage };
+    const requestLanguage = detectEffectiveLanguage(query, currentLanguage);
+    const payload = { question: query, language: requestLanguage };
     const farmerLoc = typeof getFarmerLocation === "function" ? getFarmerLocation() : "";
     if (farmerLoc) {
       payload.location = farmerLoc.slice(0, 100);
@@ -922,7 +966,7 @@ async function processAIQuery(query, replaceTarget = null) {
       question: query,
       answer: data.answer,
       sources,
-      language: currentLanguage,
+      language: data.language || requestLanguage,
       location: farmerLoc,
       timestamp: new Date().toISOString(),
     });
@@ -1027,14 +1071,21 @@ function appendParsedAIMessage(markdownText, sources, replaceTarget = null) {
   const card = document.createElement("article");
   card.className = "answer-card";
 
-  const formattedHtml = parseMarkdownAgronomy(markdownText, sources);
-  const sourcesHtml = buildSourcesHtml(sources);
+  const uniqueSources = dedupeSources(sources);
+  const hasSources = uniqueSources.length > 0;
+  const formattedHtml = parseMarkdownAgronomy(markdownText, uniqueSources);
+  const sourcesHtml = buildSourcesHtml(uniqueSources);
+  const sourcesBtnHtml = hasSources
+    ? `<button type="button" class="action-icon-btn sources-toggle-btn" aria-expanded="false">
+        <span aria-hidden="true">📄</span>
+        <span>${escapeHtml(t("secSources"))} (${uniqueSources.length})</span>
+      </button>`
+    : "";
 
   card.innerHTML = `
     <div class="answer-body">
       ${formattedHtml}
     </div>
-    ${sourcesHtml}
     <div class="answer-actions">
       <button type="button" class="action-icon-btn speak-btn">
         <span aria-hidden="true">🔊</span>
@@ -1044,7 +1095,9 @@ function appendParsedAIMessage(markdownText, sources, replaceTarget = null) {
         <span aria-hidden="true">⧉</span>
         <span class="copy-btn-label">${escapeHtml(t("copyBtn"))}</span>
       </button>
+      ${sourcesBtnHtml}
     </div>
+    ${sourcesHtml}
   `;
 
   const speakBtn = card.querySelector(".speak-btn");
@@ -1055,6 +1108,15 @@ function appendParsedAIMessage(markdownText, sources, replaceTarget = null) {
   if (copyBtn) {
     copyBtn.addEventListener("click", () => copyResponseText(copyBtn));
   }
+  const sourcesToggleBtn = card.querySelector(".sources-toggle-btn");
+  const sourcesBox = card.querySelector(".sources-box");
+  if (sourcesToggleBtn && sourcesBox) {
+    sourcesToggleBtn.addEventListener("click", () => {
+      const isHidden = sourcesBox.classList.contains("hidden");
+      sourcesBox.classList.toggle("hidden", !isHidden);
+      sourcesToggleBtn.setAttribute("aria-expanded", String(isHidden));
+    });
+  }
 
   if (replaceTarget && typeof replaceTarget.replaceWith === "function") {
     replaceTarget.replaceWith(card);
@@ -1064,9 +1126,30 @@ function appendParsedAIMessage(markdownText, sources, replaceTarget = null) {
   scrollCardTopIntoView(card);
 }
 
+function dedupeSources(sources) {
+  if (!Array.isArray(sources) || sources.length === 0) return [];
+  const byKey = new Map();
+  for (const s of sources) {
+    const rawName = typeof s === "string" ? s : s && s.source ? s.source : "";
+    if (!rawName) continue;
+    const key = formatSourceName(rawName).toLowerCase();
+    const score = s && typeof s === "object" && typeof s.score === "number" ? s.score : null;
+    const existing = byKey.get(key);
+    const existingScore =
+      existing && typeof existing === "object" && typeof existing.score === "number"
+        ? existing.score
+        : null;
+    if (!existing || (score !== null && (existingScore === null || score > existingScore))) {
+      byKey.set(key, typeof s === "string" ? rawName : { ...s, source: rawName });
+    }
+  }
+  return Array.from(byKey.values());
+}
+
 function buildSourcesHtml(sources) {
-  if (!sources || sources.length === 0) return "";
-  const chips = sources
+  const uniqueSources = dedupeSources(sources);
+  if (uniqueSources.length === 0) return "";
+  const chips = uniqueSources
     .map((s) => {
       const rawName = typeof s === "string" ? s : s.source || "Unknown";
       const readable = formatSourceName(rawName);
@@ -1078,8 +1161,7 @@ function buildSourcesHtml(sources) {
     .join("");
 
   return `
-    <div class="sources-box">
-      <div class="section-heading">${escapeHtml(t("secSources"))}</div>
+    <div class="sources-box hidden">
       <div class="source-list">${chips}</div>
     </div>
   `;
@@ -1105,48 +1187,165 @@ function hasChemicalAdvice(text) {
   );
 }
 
-// ── XSS-Safe Markdown & Muted-Label Section Parser ───────────────────────────
+function formatInlineSafeMarkdown(escapedText) {
+  return escapedText
+    .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\*([^*\n]+)\*/g, "<em>$1</em>");
+}
+
+function parsePipeTableRow(line) {
+  return line
+    .trim()
+    .replace(/^\|/, "")
+    .replace(/\|$/, "")
+    .split("|")
+    .map((cell) => cell.trim());
+}
+
+function isPipeTableSeparator(line) {
+  return /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(line || "");
+}
+
+function matchSectionHeading(line) {
+  const trimmed = (line || "").trim();
+  const defs = [
+    { kind: "answer", re: /^(?:###\s+|\*\*)\s*(?:Direct Answer|Immediate Action|Answer|सीधा जवाब)\s*\*{0,2}:?\*{0,2}\s*(.*)$/i, reColon: /^(?:Direct Answer|Immediate Action|Answer|सीधा जवाब)\s*:\s*(.*)$/i, label: () => t("secAnswer") },
+    { kind: "action", re: /^(?:###\s+|\*\*)\s*(?:Recommended Action|What To Do|Protocol Steps|Action Protocol|Steps|क्या करें)\s*\*{0,2}:?\*{0,2}\s*(.*)$/i, reColon: /^(?:Recommended Action|What To Do|Protocol Steps|Action Protocol|Steps|क्या करें)\s*:\s*(.*)$/i, label: () => t("secWhatToDo") },
+    { kind: "why", re: /^(?:###\s+|\*\*)\s*(?:Why This Matters|Agro Reasoning|Reasoning|Scientific Context)\s*\*{0,2}:?\*{0,2}\s*(.*)$/i, reColon: /^(?:Why This Matters|Agro Reasoning|Reasoning|Scientific Context)\s*:\s*(.*)$/i, label: () => "Why This Matters" },
+    { kind: "dose_table", re: /^(?:###\s+|\*\*)\s*(?:Dose Table)\s*\*{0,2}:?\*{0,2}\s*(.*)$/i, reColon: /^Dose Table\s*:\s*(.*)$/i, label: () => "Dose Table" },
+    { kind: "calc", re: /^(?:###\s+|\*\*)\s*(Calculation(?:\s*(?:&amp;|&)\s*Schedule)?|Schedule)\s*\*{0,2}:?\*{0,2}\s*(.*)$/i, reColon: /^(Calculation(?:\s*(?:&amp;|&)\s*Schedule)?|Schedule)\s*:\s*(.*)$/i, label: (m) => m[1].replace(/&amp;/g, "&") },
+    { kind: "followup", re: /^(?:###\s+|\*\*)\s*(?:Follow-up Questions)\s*\*{0,2}:?\*{0,2}\s*(.*)$/i, reColon: /^Follow-up Questions\s*:\s*(.*)$/i, label: () => "Follow-up Questions" },
+    { kind: "cause", re: /^(?:###\s+|\*\*)\s*(?:Cause)\s*\*{0,2}:?\*{0,2}\s*(.*)$/i, reColon: /^Cause\s*:\s*(.*)$/i, label: () => "Cause" },
+    { kind: "confirm", re: /^(?:###\s+|\*\*)\s*(?:How to Confirm)\s*\*{0,2}:?\*{0,2}\s*(.*)$/i, reColon: /^How to Confirm\s*:\s*(.*)$/i, label: () => "How to Confirm" },
+    { kind: "steps", re: /^(?:###\s+|\*\*)\s*(?:Recommended Steps)\s*\*{0,2}:?\*{0,2}\s*(.*)$/i, reColon: /^Recommended Steps\s*:\s*(.*)$/i, label: () => "Recommended Steps" },
+    { kind: "prevention", re: /^(?:###\s+|\*\*)\s*(?:Prevention)\s*\*{0,2}:?\*{0,2}\s*(.*)$/i, reColon: /^Prevention\s*:\s*(.*)$/i, label: () => "Prevention" },
+    { kind: "caution", re: /^(?:###\s+|\*\*)\s*(?:Important Caution|Caution|Precaution|Safety\s+(?:&amp;|&)\s+Compliance|सावधानी)\s*\*{0,2}:?\*{0,2}\s*(.*)$/i, reColon: /^(?:Important Caution|Caution|Precaution|Safety\s+(?:&amp;|&)\s+Compliance|सावधानी)\s*:\s*(.*)$/i, label: () => t("secCaution") },
+    { kind: "sources", re: /^(?:###\s+|\*\*)\s*(?:Sources Used|Sources|स्रोत)\s*\*{0,2}:?\*{0,2}\s*(.*)$/i, reColon: /^(?:Sources Used|Sources|स्रोत)\s*:\s*(.*)$/i, label: () => t("secSources") },
+  ];
+
+  for (const def of defs) {
+    const m = trimmed.match(def.re) || trimmed.match(def.reColon);
+    if (m) {
+      const rest = m.length > 2 ? m[2] : m[1];
+      return { kind: def.kind, label: def.label(m), rest: (rest || "").trim() };
+    }
+  }
+  return null;
+}
+
+// ── XSS-Safe Markdown, Table & Section Parser ────────────────────────────────
 function parseMarkdownAgronomy(md) {
   if (!md) return "";
 
-  // Escape HTML first to prevent XSS before inserting section markup
-  let out = escapeHtml(md);
+  // Escape HTML first to prevent XSS before inserting any formatting markup
+  const escaped = escapeHtml(md).replace(/\r\n/g, "\n");
+  const stripModelCaution = hasChemicalAdvice(md);
+  const lines = escaped.split("\n");
+  const blocks = [];
+  let skipSection = false;
+  let i = 0;
 
-  out = out.replace(
-    /(?:###\s*|\*\*)(Direct Answer|Immediate Action|Answer|सीधा जवाब):?\*{0,2}/gi,
-    `<div class="section-heading">${escapeHtml(t("secAnswer"))}</div>`
-  );
+  while (i < lines.length) {
+    const rawLine = lines[i];
+    const trimmed = rawLine.trim();
 
-  out = out.replace(
-    /(?:###\s*|\*\*)(Recommended Action|What To Do|Protocol Steps|Action Protocol|Steps|क्या करें):?\*{0,2}/gi,
-    `<div class="section-heading">${escapeHtml(t("secWhatToDo"))}</div>`
-  );
+    const heading = matchSectionHeading(trimmed);
+    if (heading) {
+      if (heading.kind === "sources" || (heading.kind === "caution" && stripModelCaution)) {
+        skipSection = true;
+        i += 1;
+        continue;
+      }
+      skipSection = false;
+      const extraClass = heading.kind === "caution" ? ' caution-heading" style="color:#fbbf24;' : "";
+      blocks.push(`<div class="section-heading${extraClass}">${escapeHtml(heading.label)}</div>`);
+      if (heading.rest) {
+        blocks.push(`<div class="section-body">${formatInlineSafeMarkdown(heading.rest)}</div>`);
+      }
+      i += 1;
+      continue;
+    }
 
-  out = out.replace(
-    /(?:###\s*|\*\*)(Why This Matters|Agro Reasoning|Reasoning|Scientific Context):?\*{0,2}/gi,
-    `<div class="section-heading">Why This Matters</div>`
-  );
+    if (skipSection) {
+      i += 1;
+      continue;
+    }
 
-  out = out.replace(
-    /(?:###\s*|\*\*)(Important Caution|Caution|Precaution|Safety\s+(?:&amp;|&)\s+Compliance|सावधानी):?\*{0,2}/gi,
-    `<div class="section-heading caution-heading" style="color:#fbbf24;">${escapeHtml(t("secCaution"))}</div>`
-  );
+    // Markdown pipe table: header row + separator row (| --- | --- |)
+    if (trimmed.includes("|") && i + 1 < lines.length && isPipeTableSeparator(lines[i + 1])) {
+      const headers = parsePipeTableRow(trimmed);
+      const rows = [];
+      let j = i + 2;
+      while (j < lines.length) {
+        const rowLine = lines[j].trim();
+        if (!rowLine || !rowLine.includes("|") || matchSectionHeading(rowLine)) break;
+        rows.push(parsePipeTableRow(rowLine));
+        j += 1;
+      }
+      const theadHtml = headers.map((h) => `<th>${formatInlineSafeMarkdown(h)}</th>`).join("");
+      const tbodyHtml = rows
+        .map((cells) => {
+          const tds = headers
+            .map((_, idx) => `<td>${formatInlineSafeMarkdown(cells[idx] || "")}</td>`)
+            .join("");
+          return `<tr>${tds}</tr>`;
+        })
+        .join("");
+      blocks.push(
+        `<div class="table-wrap"><table class="md-table"><thead><tr>${theadHtml}</tr></thead><tbody>${tbodyHtml}</tbody></table></div>`
+      );
+      i = j;
+      continue;
+    }
 
-  out = out.replace(
-    /(?:###\s*|\*\*)(Sources Used|Sources|स्रोत):?\*{0,2}/gi,
-    `<div class="section-heading">${escapeHtml(t("secSources"))}</div>`
-  );
+    if (/^\s*---+\s*$/.test(trimmed)) {
+      // Avoid trailing divider right before stripped Caution/Sources sections
+      const restHasContent = lines
+        .slice(i + 1)
+        .some((l) => {
+          const tLine = l.trim();
+          if (!tLine) return false;
+          const nextH = matchSectionHeading(tLine);
+          if (nextH && (nextH.kind === "sources" || (nextH.kind === "caution" && stripModelCaution))) {
+            return false;
+          }
+          return true;
+        });
+      if (restHasContent) {
+        blocks.push('<hr class="section-rule" />');
+      }
+      i += 1;
+      continue;
+    }
 
-  out = out.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
-  out = out.replace(/\*([^*\n]+)\*/g, "<em>$1</em>");
-  out = out.replace(/^\s*---+\s*$/gim, '<hr class="section-rule" />');
-  out = out.replace(/^\s*-\s+(.*)$/gim, '<div class="section-body">• $1</div>');
-  out = out.replace(/^\s*(\d+)\.\s+(.*)$/gim, '<div class="section-body"><strong>$1.</strong> $2</div>');
-  out = out.replace(/\n\n+/g, '<div style="height:8px"></div>');
-  out = out.replace(/\n/g, "<br/>");
+    if (!trimmed) {
+      blocks.push('<div style="height:8px"></div>');
+      i += 1;
+      continue;
+    }
+
+    const bulletMatch = trimmed.match(/^(?:-|•)\s+(.*)$/);
+    if (bulletMatch) {
+      blocks.push(`<div class="section-body">• ${formatInlineSafeMarkdown(bulletMatch[1])}</div>`);
+      i += 1;
+      continue;
+    }
+
+    const numMatch = trimmed.match(/^(\d+)\.\s+(.*)$/);
+    if (numMatch) {
+      blocks.push(
+        `<div class="section-body"><strong>${numMatch[1]}.</strong> ${formatInlineSafeMarkdown(numMatch[2])}</div>`
+      );
+      i += 1;
+      continue;
+    }
+
+    blocks.push(`<div class="section-body">${formatInlineSafeMarkdown(trimmed)}</div>`);
+    i += 1;
+  }
 
   let kvkBox = "";
-  if (hasChemicalAdvice(md)) {
+  if (stripModelCaution) {
     kvkBox = `
       <div class="caution-box">
         <div class="section-heading">${escapeHtml(t("secCaution"))}</div>
@@ -1155,7 +1354,7 @@ function parseMarkdownAgronomy(md) {
     `;
   }
 
-  return `<div class="section-body">${out}</div>${kvkBox}`;
+  return `<div class="section-body">${blocks.join("")}</div>${kvkBox}`;
 }
 
 // ── Real Chat History in localStorage (Sidebar Accordion) ────────────────────

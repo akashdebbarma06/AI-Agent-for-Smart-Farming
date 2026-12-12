@@ -105,3 +105,23 @@ async def test_chunked_stream_over_16kb_without_content_length_rejected_with_413
     await app(scope, fake_receive, fake_send)
     start_msg = next(m for m in sent_messages if m["type"] == "http.response.start")
     assert start_msg["status"] == 413
+
+
+def test_api_docs_disabled_in_production_via_env_or_require_auth(monkeypatch):
+    from backend.app import main as main_module
+
+    orig_settings = main_module.settings
+    try:
+        # Case 1: Explicit ENABLE_API_DOCS=false disables /docs, /redoc, /openapi.json
+        main_module.settings = Settings(_env_file=None, REQUIRE_AUTH=False, ENABLE_API_DOCS=False)
+        prod_client = TestClient(create_app())
+        for path in ("/docs", "/redoc", "/openapi.json"):
+            assert prod_client.get(path).status_code == 404
+
+        # Case 2: REQUIRE_AUTH=true disables docs by default even when ENABLE_API_DOCS is unset
+        main_module.settings = Settings(_env_file=None, REQUIRE_AUTH=True)
+        auth_prod_client = TestClient(create_app())
+        assert auth_prod_client.get("/docs").status_code == 404
+        assert auth_prod_client.get("/openapi.json").status_code == 404
+    finally:
+        main_module.settings = orig_settings

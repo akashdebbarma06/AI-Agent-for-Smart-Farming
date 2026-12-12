@@ -209,14 +209,17 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
 
 def create_app() -> FastAPI:
     """Create and configure the FastAPI application instance."""
+    docs_enabled = settings.api_docs_enabled
     app = FastAPI(
         title="KrishiMitra AI API",
         version="1.0.0",
         description=(
             "AI-powered smart farming advisor for small-scale Indian farmers. "
-            "Powered by IBM Granite and Retrieval-Augmented Generation (RAG). "
-            "Interactive API docs available at /docs."
+            "Powered by IBM Granite and Retrieval-Augmented Generation (RAG)."
         ),
+        docs_url="/docs" if docs_enabled else None,
+        redoc_url="/redoc" if docs_enabled else None,
+        openapi_url="/openapi.json" if docs_enabled else None,
         lifespan=lifespan,
     )
 

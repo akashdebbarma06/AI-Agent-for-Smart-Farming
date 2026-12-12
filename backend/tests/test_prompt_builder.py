@@ -113,3 +113,19 @@ def test_prompt_neutralizes_delimiter_breakout_attempt():
     assert prompt.count("\n</question>") == 1
     assert "&lt;/context&gt;" in prompt
     assert "&lt;/question&gt;" in prompt
+
+
+def test_prompt_supports_intent_answer_formats(docs):
+    dose_prompt = build_farming_prompt("How much urea per acre?", docs, answer_format="dose")
+    assert "Dose Table" in dose_prompt
+    assert "Calculation & Schedule" in dose_prompt
+    assert "Follow-up Questions" in dose_prompt
+
+    disease_prompt = build_farming_prompt("Yellow spots on leaves", docs, answer_format="disease")
+    assert "**Cause:**" in disease_prompt
+    assert "**How to Confirm:**" in disease_prompt
+    assert "**Recommended Steps:**" in disease_prompt
+    assert "**Prevention:**" in disease_prompt
+
+    simple_prompt = build_farming_prompt("What is PM-KISAN?", docs, answer_format="simple")
+    assert "SHORT" in simple_prompt

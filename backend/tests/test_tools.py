@@ -169,3 +169,91 @@ def test_get_mandi_prices_does_not_invent_prices_and_points_to_official_portals(
     assert "e-nam" in msg.lower()
     assert "₹" not in msg
     assert not re.search(r"\d", msg), f"Unexpected numeric value in mandi message: {msg}"
+
+
+def test_get_weather_geocoding_fallback_variants_for_sepahijala(monkeypatch):
+    """Full-name miss should retry district only, then Tripura HQ (Bishramganj), then verified coords."""
+    geo_queries = []
+
+    class FakeResponse:
+        def __init__(self, payload):
+            self._payload = payload
+
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return self._payload
+
+    # Variant 1: "Sepahijala, Tripura" misses, "Sepahijala" misses, HQ "Bishramganj" hits
+    class HQHitClient:
+        def __init__(self, timeout=None):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def get(self, url, params=None):
+            if url == GEOCODING_URL:
+                q = params["name"]
+                geo_queries.append(q)
+                if q == "Bishramganj":
+                    return FakeResponse({
+                        "results": [{
+                            "name": "Bishramganj",
+                            "latitude": 23.6078,
+                            "longitude": 91.3473,
+                            "country_code": "IN",
+                            "admin1": "Tripura",
+                        }]
+                    })
+                return FakeResponse({"results": []})
+            if url == FORECAST_URL:
+                return FakeResponse({
+                    "current": {"temperature_2m": 27.5, "relative_humidity_2m": 72, "wind_speed_10m": 6.0, "precipitation": 0.0},
+                    "daily": {"time": ["2026-12-12"], "temperature_2m_max": [29.0], "temperature_2m_min": [18.0], "precipitation_sum": [0.0]},
+                })
+            raise AssertionError(f"Unexpected URL: {url}")
+
+    monkeypatch.setattr(httpx, "Client", HQHitClient)
+    msg = get_weather("Sepahijala, Tripura")
+    assert geo_queries == ["Sepahijala, Tripura", "Sepahijala", "Bishramganj"]
+    assert "Bishramganj, Tripura, India" in msg
+    assert "27.5°C" in msg
+
+    # Variant 2: All Open-Meteo geocoding queries miss -> verified Tripura coordinate map hits
+    forecast_coords = []
+
+    class CoordsFallbackClient:
+        def __init__(self, timeout=None):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def get(self, url, params=None):
+            if url == GEOCODING_URL:
+                return FakeResponse({"results": []})
+            if url == FORECAST_URL:
+                forecast_coords.append((params["latitude"], params["longitude"]))
+                return FakeResponse({
+                    "current": {"temperature_2m": 26.2},
+                    "daily": {"time": ["2026-12-12"], "temperature_2m_max": [28.0], "temperature_2m_min": [17.0], "precipitation_sum": [0.0]},
+                })
+            raise AssertionError(f"Unexpected URL: {url}")
+
+    monkeypatch.setattr(httpx, "Client", CoordsFallbackClient)
+    msg_coords = get_weather("Sepahijala, Tripura", language="hi")
+    assert forecast_coords == [(23.6078, 91.3473)]
+    assert "26.2°C" in msg_coords
+    assert "ताजा मौसम पूर्वानुमान" in msg_coords
+
+    # Variant 3: Wrong state or completely unknown Indian location -> honest error stays
+    assert "could not find" in get_weather("Sepahijala, Haryana").lower()
+    assert "could not find" in get_weather("NonexistentDistrictXYZ, Tripura").lower()
