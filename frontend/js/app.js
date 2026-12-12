@@ -1,15 +1,14 @@
 /**
- * KrishiMitra AI — Farmer-First Frontend Controller
+ * KrishiMitra AI — Minimal Dark Farmer-First Frontend Controller
  *
  * Responsibilities:
+ *  - Collapsible desktop sidebar + mobile drawer (New question, History, District, Language, User)
+ *  - Centered welcome state with personalized Namaste greeting, pill composer, and 4 quick suggestions
+ *  - Chat state with dark green user bubble, plain-background AI answers, Listen/Copy icon bar
  *  - Bilingual UI (English / हिंदी) synced with backend en/hi support
- *  - Question box + 4 quick topic fillers (Crop Disease, Fertiliser, Weather, Mandi Price)
- *  - Real chat history in localStorage (save, reload, delete individual or all)
- *  - Profile/guest district sent as `location` on POST /api/v1/chat
- *  - 8-second Render cold-start notice with Cancel / Retry
- *  - Plain-language 401, 429, 413, 503, and offline error handling
- *  - Web Speech API voice input & speechSynthesis output
- *  - XSS-safe markdown parsing with plain sections + readable sources + KVK caution
+ *  - Real chat history in localStorage (save, reload, delete one or all)
+ *  - 8-second Render cold-start notice, quiet status dot on slow/offline /api/v1/health
+ *  - XSS-safe markdown parsing with small muted labels, soft amber caution, and readable sources
  */
 
 const PRODUCTION_API_URL = "https://krishimitra-api-g5d8.onrender.com";
@@ -28,6 +27,7 @@ const LANGUAGE_STORAGE_KEY = "km_language";
 const HISTORY_STORAGE_KEY = "km_chat_history";
 const MAX_HISTORY_ITEMS = 40;
 const COLD_START_DELAY_MS = 8000;
+const HEALTH_SLOW_DELAY_MS = 1800;
 
 let currentLanguage = "en"; // "en" | "hi"
 let isWaiting = false;
@@ -40,42 +40,40 @@ let activeSpeakButton = null;
 // ── Bilingual Strings (English & Hindi) ──────────────────────────────────────
 const I18N = {
   en: {
-    setDistrict: "Set District",
+    newQuestion: "New question",
     history: "History",
+    setDistrict: "Set district",
     signIn: "Sign In",
     signOut: "Sign Out",
     completeProfileBtn: "Profile",
-    authBannerText: "Sign in with Google or email to ask questions and save your farm location.",
+    authBannerText: "Sign in to ask questions and save your farm district.",
     askHeading: "Ask your farming question",
-    welcomeSub: "Get practical help on crop diseases, fertilisers, soil care, and local India weather.",
-    placeholder: "Type your farming question here...",
+    placeholder: "Type your farming question…",
     speak: "Speak",
-    listeningBtn: "Listening...",
-    listeningStatus: "Listening — speak clearly now. Tap Speak again to stop.",
+    listeningBtn: "Listening…",
+    listeningStatus: "Listening — speak clearly now. Tap mic to stop.",
     voiceUnsupported: "Voice typing is not supported in this browser. Please type your question.",
-    voiceMicDenied: "Microphone access was blocked. Allow mic permission in browser settings or type your question.",
-    voiceNoSpeech: "No voice heard. Please tap Speak and try again.",
+    voiceMicDenied: "Microphone permission blocked. Allow mic access or type your question.",
+    voiceNoSpeech: "No voice heard. Tap mic and try again.",
     speechOutUnsupported: "Audio playback is not supported on this device.",
-    keyboardHint: "Press Enter to send · Shift+Enter for new line",
-    askButton: "Ask KrishiMitra",
     topicDisease: "Crop Disease",
     topicFertiliser: "Fertiliser",
     topicWeather: "Weather",
     topicMandi: "Mandi Price",
-    conversationHeading: "Answer",
-    newQuestion: "New Question",
-    footerNote: "IBM Granite (granite-4-h-small) via watsonx.ai · Verify chemical or fertiliser dosages with your local KVK.",
-    historyTitle: "Saved Questions",
-    historyEmpty: "No saved questions yet. Your questions and answers will appear here.",
-    clearHistory: "Delete All History",
+    sugDisease: "Yellow spots on tomato leaves — what to do?",
+    sugFertiliser: "How much urea for one bigha of paddy?",
+    sugMandi: "Today's paddy price near me?",
+    footerNote: "IBM Granite (granite-4-h-small) via watsonx.ai · Verify chemical dosages with your local KVK",
+    historyEmpty: "No saved questions yet.",
+    clearHistory: "Delete all history",
     deleteItem: "Delete",
     close: "Close",
     locationModalTitle: "Set Your District",
-    locationModalDesc: "Your district is sent with weather questions to fetch real local forecasts for India.",
+    locationModalDesc: "Your district is sent with weather questions for local India forecasts.",
     stateLabel: "State",
     districtLabel: "District",
     customLocationLabel: "Or type your town / district name",
-    customLocationPlaceholder: "e.g. Chittoor, Andhra Pradesh",
+    customLocationPlaceholder: "e.g. Agartala, Tripura",
     saveDistrict: "Save District",
     clear: "Clear",
     authSignInTitle: "Sign In to KrishiMitra",
@@ -98,71 +96,69 @@ const I18N = {
     termsLabel: "I understand that chemical and fertiliser advice must be verified with my local KVK or agriculture officer before field use.",
     saveProfile: "Save & Continue",
     modelBadge: "IBM Granite (granite-4-h-small) via watsonx.ai",
-    loadingInitial: "Getting your answer...",
-    loadingColdStart: "Server is waking up, this can take up to a minute",
+    loadingInitial: "Thinking…",
+    loadingColdStart: "Server is waking up — up to a minute…",
     cancelBtn: "Cancel",
     retryBtn: "Retry",
     listenBtn: "Listen",
     stopBtn: "Stop",
     copyBtn: "Copy",
     copiedBtn: "Copied",
-    secAnswer: "Answer",
-    secWhatToDo: "What to do",
-    secCaution: "Caution",
+    secAnswer: "Direct Answer",
+    secWhatToDo: "Recommended Action",
+    secCaution: "Important Caution",
     secSources: "Sources",
-    kvkCautionNote: "Verify chemical and fertiliser dosages with your local Krishi Vigyan Kendra (KVK) or agriculture officer before field application.",
+    kvkCautionNote: "Verify chemical and fertiliser dosages with your local Krishi Vigyan Kendra (KVK) or agriculture officer before use.",
     scoreLabel: "Match",
     questionTooShort: "Please type at least 3 characters before sending.",
-    err401: "Sign in required or your session expired. Please sign in and try again.",
+    err401: "Please sign in again.",
     err429: (sec) =>
       sec
-        ? `You have asked too many questions right now. Please wait ${sec} seconds and try again.`
-        : "You have asked too many questions right now. Please wait a few minutes and try again.",
-    err413: "Your question is too long. Please shorten it and try again.",
-    err503: "Sign-in service is not ready on the server right now. Please try again shortly.",
-    errOffline: "You appear to be offline or the server cannot be reached. Check your internet connection and tap Retry.",
-    errCancelled: "Request cancelled. You can edit your question or tap Retry.",
-    errGeneric: "Could not get an answer right now. Please tap Retry in a moment.",
-    backendConnected: "IBM Granite (granite-4-h-small) via watsonx.ai",
-    backendOffline: "Server unreachable right now (check connection)",
+        ? `Too many questions right now. Please wait ${sec} seconds and retry.`
+        : "Too many questions right now. Please wait a few minutes and retry.",
+    err413: "Your question is too long. Shorten it and try again.",
+    err503: "Sign-in service is unavailable right now. Please retry shortly.",
+    errOffline: "You are offline. Check your connection and retry.",
+    errCancelled: "Cancelled. Edit your question or tap Retry.",
+    errGeneric: "Could not get an answer right now. Tap Retry.",
+    statusWaking: "Waking up…",
+    statusOffline: "Offline",
   },
   hi: {
-    setDistrict: "जिला चुनें",
+    newQuestion: "नया सवाल",
     history: "इतिहास",
+    setDistrict: "जिला चुनें",
     signIn: "साइन इन",
     signOut: "साइन आउट",
     completeProfileBtn: "प्रोफ़ाइल",
-    authBannerText: "सवाल पूछने और अपना जिला सहेजने के लिए Google या ईमेल से साइन इन करें।",
+    authBannerText: "सवाल पूछने और अपना जिला सहेजने के लिए साइन इन करें।",
     askHeading: "अपना खेती से जुड़ा सवाल पूछें",
-    welcomeSub: "फसल रोग, खाद, मिट्टी और अपने जिले के मौसम की सही जानकारी पाएँ।",
-    placeholder: "यहाँ अपना खेती का सवाल लिखें...",
+    placeholder: "अपना खेती का सवाल यहाँ लिखें…",
     speak: "बोलें",
-    listeningBtn: "सुन रहे हैं...",
+    listeningBtn: "सुन रहे हैं…",
     listeningStatus: "सुन रहे हैं — अब साफ़ बोलें। रोकने के लिए फिर दबाएँ।",
-    voiceUnsupported: "इस ब्राउज़र में बोलकर लिखने की सुविधा उपलब्ध नहीं है। कृपया टाइप करें।",
-    voiceMicDenied: "माइक्रोफ़ोन की अनुमति नहीं मिली। ब्राउज़र सेटिंग से अनुमति दें या सवाल टाइप करें।",
-    voiceNoSpeech: "आवाज़ सुनाई नहीं दी। कृपया फिर से बोलें दबाकर प्रयास करें।",
+    voiceUnsupported: "इस ब्राउज़र में बोलकर लिखने की सुविधा नहीं है। कृपया टाइप करें।",
+    voiceMicDenied: "माइक्रोफ़ोन अनुमति नहीं मिली। सेटिंग्स से अनुमति दें या टाइप करें।",
+    voiceNoSpeech: "आवाज़ सुनाई नहीं दी। माइक दबाकर फिर कोशिश करें।",
     speechOutUnsupported: "इस डिवाइस पर बोलकर सुनने की सुविधा उपलब्ध नहीं है।",
-    keyboardHint: "भेजने के लिए Enter दबाएँ · नई लाइन के लिए Shift+Enter",
-    askButton: "सवाल पूछें",
     topicDisease: "फसल रोग",
     topicFertiliser: "खाद",
     topicWeather: "मौसम",
     topicMandi: "मंडी भाव",
-    conversationHeading: "जवाब",
-    newQuestion: "नया सवाल",
-    footerNote: "IBM Granite (granite-4-h-small) via watsonx.ai · दवा या खाद की मात्रा नजदीकी KVK से जांचें।",
-    historyTitle: "सहेजे गए सवाल",
-    historyEmpty: "अभी कोई पुराना सवाल नहीं है। आपके सवाल और जवाब यहाँ दिखेंगे।",
+    sugDisease: "टमाटर की पत्तियों पर पीले धब्बे हैं — क्या करें?",
+    sugFertiliser: "एक बीघा धान में कितना यूरिया डालें?",
+    sugMandi: "मेरे पास आज धान का मंडी भाव क्या है?",
+    footerNote: "IBM Granite (granite-4-h-small) via watsonx.ai · दवा या खाद की मात्रा नजदीकी KVK से जांचें",
+    historyEmpty: "अभी कोई सहेजा गया सवाल नहीं है।",
     clearHistory: "पूरा इतिहास हटाएँ",
     deleteItem: "हटाएँ",
     close: "बंद करें",
     locationModalTitle: "अपना जिला चुनें",
-    locationModalDesc: "मौसम का सही पूर्वानुमान पाने के लिए आपका जिला मौसम सवालों के साथ भेजा जाता है।",
+    locationModalDesc: "मौसम के सही पूर्वानुमान के लिए आपका जिला मौसम सवालों के साथ भेजा जाता है।",
     stateLabel: "राज्य",
     districtLabel: "जिला",
     customLocationLabel: "या अपने शहर / जिले का नाम लिखें",
-    customLocationPlaceholder: "जैसे: चित्तूर, आंध्र प्रदेश",
+    customLocationPlaceholder: "जैसे: अगरतला, त्रिपुरा",
     saveDistrict: "जिला सहेजें",
     clear: "साफ़ करें",
     authSignInTitle: "KrishiMitra में साइन इन करें",
@@ -178,15 +174,15 @@ const I18N = {
     haveAccountPrompt: "पहले से खाता है?",
     signUp: "नया खाता",
     completeProfileTitle: "अपनी प्रोफ़ाइल पूरी करें",
-    completeProfileDesc: "अपने खेत के मौसम की जानकारी पाने के लिए जिला चुनें।",
+    completeProfileDesc: "अपने खेत के मौसम के लिए अपना जिला सहेजें।",
     fullNameLabel: "पूरा नाम *",
     ageLabel: "उम्र *",
     preferredLanguageLabel: "पसंदीदा भाषा",
-    termsLabel: "मैं समझता हूँ कि किसी भी रासायनिक दवा या खाद का उपयोग करने से पहले नजदीकी KVK या कृषि अधिकारी से सलाह लेना आवश्यक है।",
+    termsLabel: "मैं समझता हूँ कि दवा या खाद के उपयोग से पहले नजदीकी KVK या कृषि अधिकारी से सलाह लेना जरूरी है।",
     saveProfile: "सहेजें और आगे बढ़ें",
     modelBadge: "IBM Granite (granite-4-h-small) via watsonx.ai",
-    loadingInitial: "आपका जवाब तैयार हो रहा है...",
-    loadingColdStart: "सर्वर चालू हो रहा है, इसमें एक मिनट तक लग सकता है",
+    loadingInitial: "सोच रहे हैं…",
+    loadingColdStart: "सर्वर चालू हो रहा है — एक मिनट तक लग सकता है…",
     cancelBtn: "रद्द करें",
     retryBtn: "फिर कोशिश करें",
     listenBtn: "सुनें",
@@ -200,18 +196,18 @@ const I18N = {
     kvkCautionNote: "दवा या खाद डालने से पहले अपने नजदीकी कृषि विज्ञान केंद्र (KVK) या कृषि अधिकारी से सही मात्रा की पुष्टि जरूर करें।",
     scoreLabel: "मिलान",
     questionTooShort: "कृपया भेजने से पहले कम से कम 3 अक्षर लिखें।",
-    err401: "कृपया पहले साइन इन करें या आपका सत्र समाप्त हो गया है। साइन इन करके फिर प्रयास करें।",
+    err401: "कृपया फिर से साइन इन करें।",
     err429: (sec) =>
       sec
-        ? `अभी बहुत अधिक सवाल पूछे गए हैं। कृपया ${sec} सेकंड रुककर फिर प्रयास करें।`
-        : "अभी बहुत अधिक सवाल पूछे गए हैं। कृपया कुछ मिनट बाद फिर प्रयास करें।",
-    err413: "आपका सवाल बहुत लंबा है। कृपया इसे थोड़ा छोटा करके भेजें।",
-    err503: "सर्वर पर साइन-इन सेवा अभी तैयार नहीं है। कृपया थोड़ी देर बाद प्रयास करें।",
-    errOffline: "इंटरनेट बंद है या सर्वर से संपर्क नहीं हो पा रहा है। नेटवर्क जांचें और फिर कोशिश करें दबाएँ।",
-    errCancelled: "अनुरोध रद्द कर दिया गया। आप सवाल बदल सकते हैं या फिर कोशिश करें दबा सकते हैं।",
-    errGeneric: "अभी जवाब नहीं मिल सका। कृपया थोड़ी देर में फिर कोशिश करें दबाएँ।",
-    backendConnected: "IBM Granite (granite-4-h-small) via watsonx.ai",
-    backendOffline: "सर्वर से संपर्क नहीं हो पा रहा है (कनेक्शन जांचें)",
+        ? `अभी बहुत अधिक सवाल पूछे गए हैं। कृपया ${sec} सेकंड रुककर फिर कोशिश करें।`
+        : "अभी बहुत अधिक सवाल पूछे गए हैं। कृपया कुछ मिनट बाद फिर कोशिश करें।",
+    err413: "आपका सवाल बहुत लंबा है। कृपया छोटा करके भेजें।",
+    err503: "साइन-इन सेवा अभी तैयार नहीं है। कृपया थोड़ी देर बाद कोशिश करें।",
+    errOffline: "आप ऑफ़लाइन हैं। इंटरनेट जांचें और फिर कोशिश करें।",
+    errCancelled: "अनुरोध रद्द किया गया। सवाल बदलें या फिर कोशिश करें।",
+    errGeneric: "अभी जवाब नहीं मिल सका। फिर कोशिश करें।",
+    statusWaking: "सर्वर चालू हो रहा है…",
+    statusOffline: "ऑफ़लाइन",
   },
 };
 
@@ -226,7 +222,9 @@ document.addEventListener("DOMContentLoaded", () => {
   bindAppEvents();
   initVoiceRecognition();
   syncLocationUI();
+  updateWelcomeGreeting();
   renderHistoryBadge();
+  updateSendButtonState();
   checkBackendHealth();
 });
 
@@ -247,9 +245,8 @@ function bindAppEvents() {
   if (input) {
     input.addEventListener("input", () => {
       updateCharCount();
-      input.style.height = "auto";
-      const maxH = document.getElementById("app-shell")?.classList.contains("has-messages") ? 110 : 150;
-      input.style.height = Math.min(input.scrollHeight, maxH) + "px";
+      updateSendButtonState();
+      resizeComposerInput(input);
     });
     input.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && !e.shiftKey) {
@@ -259,7 +256,7 @@ function bindAppEvents() {
     });
     input.addEventListener("focus", () => {
       setTimeout(() => {
-        document.getElementById("askBtn")?.scrollIntoView({ block: "nearest" });
+        document.getElementById("composer-dock")?.scrollIntoView({ block: "nearest" });
       }, 120);
     });
   }
@@ -271,28 +268,76 @@ function bindAppEvents() {
         document.documentElement.style.setProperty("--app-height", `${vh}px`);
       }
       const area = document.getElementById("stream-scroll-area");
-      if (area) area.scrollTop = area.scrollHeight;
+      if (area && document.getElementById("app-shell")?.classList.contains("has-messages")) {
+        area.scrollTop = area.scrollHeight;
+      }
     };
     window.visualViewport.addEventListener("resize", syncViewportHeight);
   }
 
   document.getElementById("askBtn")?.addEventListener("click", submitUserQuery);
   document.getElementById("micBtn")?.addEventListener("click", toggleVoiceInput);
-  document.getElementById("newConsultationBtn")?.addEventListener("click", startNewConsultation);
+  document.getElementById("newConsultationBtn")?.addEventListener("click", () => {
+    startNewConsultation();
+    closeMobileDrawer();
+  });
 
+  // Sidebar collapse (desktop) & drawer (mobile)
+  document.getElementById("btn-collapse-sidebar")?.addEventListener("click", () => {
+    document.getElementById("app-shell")?.classList.add("sidebar-collapsed");
+  });
+  document.getElementById("btn-expand-sidebar")?.addEventListener("click", () => {
+    document.getElementById("app-shell")?.classList.remove("sidebar-collapsed");
+  });
+  document.getElementById("btn-mobile-menu")?.addEventListener("click", () => toggleMobileDrawer());
+  document.getElementById("sidebar-backdrop")?.addEventListener("click", () => closeMobileDrawer());
+
+  // "+" topics menu
+  document.getElementById("btn-topics-menu")?.addEventListener("click", (e) => {
+    e?.stopPropagation?.();
+    toggleTopicsMenu();
+  });
   document.querySelectorAll(".topic-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       fillQuickTopic(btn.getAttribute("data-topic") || "disease");
+      closeTopicsMenu();
     });
   });
 
-  // History modal
-  document.getElementById("btn-open-history")?.addEventListener("click", openHistoryModal);
-  document.getElementById("btn-close-history")?.addEventListener("click", closeHistoryModal);
+  // 4 Suggestion rows (tap submits immediately)
+  document.querySelectorAll(".suggestion-row").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const type = btn.getAttribute("data-suggestion") || "disease";
+      const text = getSuggestionQuestion(type);
+      submitDirectQuestion(text);
+    });
+  });
+
+  // Dismiss menus/drawer on outside click or Escape
+  document.addEventListener("click", (e) => {
+    const dock = document.getElementById("composer-dock");
+    if (dock && e?.target && typeof dock.contains === "function" && !dock.contains(e.target)) {
+      closeTopicsMenu();
+    }
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      closeTopicsMenu();
+      closeMobileDrawer();
+      closeLocationModal();
+      if (typeof closeAuthModal === "function") closeAuthModal();
+    }
+  });
+
+  // Inline History Drawer in Sidebar
+  document.getElementById("btn-open-history")?.addEventListener("click", toggleHistoryDrawer);
   document.getElementById("btn-clear-history")?.addEventListener("click", clearAllChatHistory);
 
   // District / location modal
-  document.getElementById("btn-open-location")?.addEventListener("click", openLocationModal);
+  document.getElementById("btn-open-location")?.addEventListener("click", () => {
+    closeMobileDrawer();
+    openLocationModal();
+  });
   document.getElementById("btn-close-location")?.addEventListener("click", closeLocationModal);
   document.getElementById("loc-state")?.addEventListener("change", () => {
     if (typeof populateDistrictSelect === "function") {
@@ -303,7 +348,55 @@ function bindAppEvents() {
   document.getElementById("btn-clear-location")?.addEventListener("click", clearLocationFromModal);
 }
 
-// ── Language Switching (Translates All Main UI Labels) ───────────────────────
+function resizeComposerInput(input) {
+  if (!input || !input.style) return;
+  if (!input.value) {
+    input.style.height = "";
+    input.style.overflowY = "hidden";
+    return;
+  }
+  input.style.height = "auto";
+  const nextHeight = Math.min(input.scrollHeight || 40, 140);
+  input.style.height = nextHeight + "px";
+  input.style.overflowY = (input.scrollHeight || 40) > 140 ? "auto" : "hidden";
+}
+
+function updateSendButtonState() {
+  const inp = document.getElementById("agroQueryInput");
+  const askBtn = document.getElementById("askBtn");
+  if (!askBtn) return;
+  const hasText = Boolean(inp && inp.value.trim().length > 0);
+  askBtn.disabled = isWaiting || !hasText;
+}
+
+// ── Drawer & Topics Menu Helpers ─────────────────────────────────────────────
+function toggleMobileDrawer(force) {
+  const shell = document.getElementById("app-shell");
+  const btn = document.getElementById("btn-mobile-menu");
+  if (!shell) return;
+  const open = force !== undefined ? force : !shell.classList.contains("sidebar-open");
+  shell.classList.toggle("sidebar-open", open);
+  if (btn) btn.setAttribute("aria-expanded", String(open));
+}
+
+function closeMobileDrawer() {
+  toggleMobileDrawer(false);
+}
+
+function toggleTopicsMenu(force) {
+  const menu = document.getElementById("topics-menu");
+  const btn = document.getElementById("btn-topics-menu");
+  if (!menu) return;
+  const open = force !== undefined ? force : menu.classList.contains("hidden");
+  menu.classList.toggle("hidden", !open);
+  if (btn) btn.setAttribute("aria-expanded", String(open));
+}
+
+function closeTopicsMenu() {
+  toggleTopicsMenu(false);
+}
+
+// ── Language Switching ───────────────────────────────────────────────────────
 function changeLanguage(lang) {
   currentLanguage = lang === "hi" ? "hi" : "en";
   try {
@@ -339,7 +432,68 @@ function changeLanguage(lang) {
   if (locCustom) locCustom.placeholder = t("customLocationPlaceholder");
 
   syncLocationUI();
+  updateWelcomeGreeting();
   if (typeof updateAuthUI === "function") updateAuthUI();
+}
+
+function getFarmerFirstName() {
+  if (typeof currentUserProfile !== "undefined" && currentUserProfile && currentUserProfile.name) {
+    const first = String(currentUserProfile.name).trim().split(/\s+/)[0];
+    if (first) return first;
+  }
+  if (typeof currentUser !== "undefined" && currentUser && currentUser.displayName) {
+    const first = String(currentUser.displayName).trim().split(/\s+/)[0];
+    if (first) return first;
+  }
+  return currentLanguage === "hi" ? "किसान जी" : "Farmer";
+}
+
+function updateWelcomeGreeting() {
+  const el = document.getElementById("welcome-greeting-heading");
+  if (!el) return;
+  const firstName = getFarmerFirstName();
+  el.textContent =
+    currentLanguage === "hi"
+      ? `नमस्ते, ${firstName}। कुछ भी पूछिए।`
+      : `Namaste, ${firstName}. Ask anything.`;
+}
+
+function getShortDistrictLabel() {
+  const full = typeof getFarmerLocation === "function" ? getFarmerLocation() : "";
+  if (!full) return "";
+  return full.split(",")[0].trim() || full;
+}
+
+function updateWeatherSuggestion() {
+  const el = document.getElementById("sug-weather-text");
+  if (!el) return;
+  const dist = getShortDistrictLabel();
+  if (currentLanguage === "hi") {
+    el.textContent = dist
+      ? `क्या इस हफ्ते ${dist} में बारिश होगी?`
+      : "क्या इस हफ्ते मेरे जिले में बारिश होगी?";
+  } else {
+    el.textContent = dist
+      ? `Will it rain in ${dist} this week?`
+      : "Will it rain in my district this week?";
+  }
+}
+
+function getSuggestionQuestion(type) {
+  const dist = getShortDistrictLabel();
+  if (type === "weather") {
+    if (currentLanguage === "hi") {
+      return dist
+        ? `क्या इस हफ्ते ${dist} में बारिश होगी?`
+        : "क्या इस हफ्ते मेरे जिले में बारिश होगी?";
+    }
+    return dist
+      ? `Will it rain in ${dist} this week?`
+      : "Will it rain in my district this week?";
+  }
+  if (type === "fertilizer") return t("sugFertiliser");
+  if (type === "mandi") return t("sugMandi");
+  return t("sugDisease");
 }
 
 function updateCharCount() {
@@ -350,25 +504,25 @@ function updateCharCount() {
   }
 }
 
-// ── Quick Topic Buttons ──────────────────────────────────────────────────────
+// ── Quick Topic Filler ("+" Menu) ────────────────────────────────────────────
 function fillQuickTopic(topic) {
   const loc = typeof getFarmerLocation === "function" ? getFarmerLocation() : "";
   const templates = {
     en: {
-      disease: "My wheat crop leaves are turning yellow with spots. What disease could this be and what should I do?",
-      fertilizer: "What is the right split dose of Urea, DAP, and Potash for paddy per acre?",
+      disease: "Yellow spots on tomato leaves — what disease could this be and what should I do?",
+      fertilizer: "What is the recommended fertiliser dose for paddy?",
       weather: loc
-        ? `What is the weather forecast for ${loc} and is it safe to spray today?`
-        : "What is the weather forecast and rain outlook for my district today?",
-      mandi: "How can I check today's mandi prices for tomato and wheat?",
+        ? `What is the weather forecast for ${loc} and will it rain this week?`
+        : "What is the weather forecast and rain outlook for my district this week?",
+      mandi: "Where can I check today's live mandi price for paddy?",
     },
     hi: {
-      disease: "मेरी फसल की पत्तियाँ पीली पड़ रही हैं और धब्बे दिख रहे हैं। यह कौन सा रोग है और मुझे क्या करना चाहिए?",
-      fertilizer: "धान की फसल के लिए प्रति एकड़ यूरिया, डीएपी और पोटाश की सही मात्रा क्या है?",
+      disease: "टमाटर की पत्तियों पर पीले धब्बे हैं — यह कौन सा रोग है और क्या करें?",
+      fertilizer: "धान की फसल के लिए खाद की सही मात्रा क्या है?",
       weather: loc
-        ? `${loc} में आज का मौसम कैसा रहेगा और क्या आज छिड़काव करना सुरक्षित है?`
+        ? `${loc} में आज का मौसम कैसा रहेगा और क्या इस हफ्ते बारिश होगी?`
         : "मेरे जिले में आज मौसम और बारिश की संभावना कैसी है?",
-      mandi: "टमाटर और गेहूँ का आज का मंडी भाव कैसे पता करें?",
+      mandi: "आज धान का ताजा मंडी भाव कहाँ देखें?",
     },
   };
 
@@ -377,8 +531,8 @@ function fillQuickTopic(topic) {
   if (inp) {
     inp.value = text;
     updateCharCount();
-    inp.style.height = "auto";
-    inp.style.height = Math.min(inp.scrollHeight, 220) + "px";
+    updateSendButtonState();
+    resizeComposerInput(inp);
     inp.focus();
   }
 }
@@ -390,6 +544,7 @@ function syncLocationUI() {
   if (label) {
     label.textContent = loc ? loc : t("setDistrict");
   }
+  updateWeatherSuggestion();
 }
 
 function openLocationModal() {
@@ -439,20 +594,55 @@ function clearLocationFromModal() {
   closeLocationModal();
 }
 
-// ── Backend Health Check ─────────────────────────────────────────────────────
-async function checkBackendHealth() {
+// ── Quiet Backend Health Check (On Load + Retry Only) ────────────────────────
+function setConnectionStatus(state) {
+  const pill = document.getElementById("backend-status-pill");
   const dot = document.getElementById("backend-status-dot");
   const text = document.getElementById("backend-status-text");
+
+  if (state === "connected") {
+    pill?.classList.add("hidden");
+    dot?.classList.remove("is-offline");
+    return;
+  }
+
+  pill?.classList.remove("hidden");
+  if (state === "waking") {
+    dot?.classList.remove("is-offline");
+    if (text) text.textContent = t("statusWaking");
+  } else {
+    dot?.classList.add("is-offline");
+    if (text) text.textContent = t("statusOffline");
+  }
+}
+
+async function checkBackendHealth() {
+  if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    setConnectionStatus("offline");
+    return;
+  }
+
+  let slowTimer = null;
+  if (typeof setTimeout === "function") {
+    slowTimer = setTimeout(() => setConnectionStatus("waking"), HEALTH_SLOW_DELAY_MS);
+  }
+
   try {
     const res = await fetch(HEALTH_ENDPOINT);
-    if (res.ok) {
-      if (dot) dot.classList.remove("is-offline");
-      if (text) text.textContent = t("backendConnected");
+    if (slowTimer !== null) clearTimeout(slowTimer);
+    if (res && res.ok) {
+      setConnectionStatus("connected");
       return;
     }
-  } catch (_) {}
-  if (dot) dot.classList.add("is-offline");
-  if (text) text.textContent = t("backendOffline");
+    if (res && (res.status === 502 || res.status === 503)) {
+      setConnectionStatus("waking");
+      return;
+    }
+    setConnectionStatus("offline");
+  } catch (_) {
+    if (slowTimer !== null) clearTimeout(slowTimer);
+    setConnectionStatus("offline");
+  }
 }
 
 // ── Voice Input (Web Speech API) ─────────────────────────────────────────────
@@ -476,8 +666,8 @@ function initVoiceRecognition() {
     if (inp && transcript) {
       inp.value = (inp.value ? inp.value + " " : "") + transcript;
       updateCharCount();
-      inp.style.height = "auto";
-      inp.style.height = Math.min(inp.scrollHeight, 220) + "px";
+      updateSendButtonState();
+      resizeComposerInput(inp);
     }
   };
 
@@ -551,10 +741,11 @@ function enterChatMode() {
   document.getElementById("app-shell")?.classList.add("has-messages");
   document.getElementById("welcome-state")?.classList.add("hidden");
   document.getElementById("chat-stream")?.classList.remove("hidden");
+  closeTopicsMenu();
   const inp = document.getElementById("agroQueryInput");
   if (inp) {
     inp.rows = 2;
-    inp.style.height = "auto";
+    inp.style.height = "";
   }
 }
 
@@ -581,6 +772,7 @@ function startNewConsultation() {
     inp.style.height = "";
     inp.focus();
   }
+  updateSendButtonState();
 }
 
 function scrollStreamToBottom() {
@@ -603,14 +795,9 @@ function scrollCardTopIntoView(card) {
   }
 }
 
-function submitUserQuery() {
-  const inp = document.getElementById("agroQueryInput");
-  const query = inp ? inp.value.trim() : "";
-  if (query.length < 3) {
-    showVoiceStatus(t("questionTooShort"));
-    inp?.focus();
-    return;
-  }
+function submitDirectQuestion(questionText) {
+  const query = String(questionText || "").trim();
+  if (query.length < 3 || isWaiting) return;
   hideVoiceStatus();
 
   if (window.__REQUIRE_AUTH__ && typeof getAuthToken === "function") {
@@ -622,12 +809,25 @@ function submitUserQuery() {
 
   enterChatMode();
   appendUserMessage(query);
+  const inp = document.getElementById("agroQueryInput");
   if (inp) {
     inp.value = "";
     updateCharCount();
     inp.style.height = "";
   }
+  updateSendButtonState();
   processAIQuery(query);
+}
+
+function submitUserQuery() {
+  const inp = document.getElementById("agroQueryInput");
+  const query = inp ? inp.value.trim() : "";
+  if (query.length < 3) {
+    showVoiceStatus(t("questionTooShort"));
+    inp?.focus();
+    return;
+  }
+  submitDirectQuestion(query);
 }
 
 function ensureStreamVisible() {
@@ -645,15 +845,15 @@ async function processAIQuery(query, replaceTarget = null) {
   loadingCard.className = "loading-card";
   loadingCard.innerHTML = `
     <div class="loading-row">
-      <div>
+      <div style="display:flex;align-items:center;gap:10px;">
         <div class="loading-dots" aria-hidden="true">
           <span class="typing-dot"></span>
           <span class="typing-dot"></span>
           <span class="typing-dot"></span>
         </div>
-        <p class="loading-status-text" style="margin:8px 0 0;font-weight:600;">${escapeHtml(t("loadingInitial"))}</p>
+        <p class="loading-status-text">${escapeHtml(t("loadingInitial"))}</p>
       </div>
-      <button type="button" class="btn cancel-req-btn">${escapeHtml(t("cancelBtn"))}</button>
+      <button type="button" class="text-action-btn cancel-req-btn">${escapeHtml(t("cancelBtn"))}</button>
     </div>
   `;
 
@@ -679,6 +879,7 @@ async function processAIQuery(query, replaceTarget = null) {
     if (statusText) {
       statusText.textContent = t("loadingColdStart");
     }
+    setConnectionStatus("waking");
   }, COLD_START_DELAY_MS);
 
   try {
@@ -712,6 +913,7 @@ async function processAIQuery(query, replaceTarget = null) {
 
     const data = await res.json();
     clearColdStartTimer();
+    setConnectionStatus("connected");
 
     const sources = data.sources || [];
     appendParsedAIMessage(data.answer, sources, loadingCard);
@@ -726,6 +928,9 @@ async function processAIQuery(query, replaceTarget = null) {
     });
   } catch (err) {
     clearColdStartTimer();
+    if (err && (err.message === "OFFLINE" || err.name === "TypeError" || err instanceof TypeError)) {
+      setConnectionStatus("offline");
+    }
     appendErrorCard(err, query, loadingCard);
   } finally {
     clearColdStartTimer();
@@ -744,10 +949,15 @@ function clearColdStartTimer() {
 
 function setAskControlsDisabled(disabled) {
   const askBtn = document.getElementById("askBtn");
-  if (askBtn) askBtn.disabled = disabled;
+  if (!askBtn) return;
+  if (disabled) {
+    askBtn.disabled = true;
+  } else {
+    updateSendButtonState();
+  }
 }
 
-// ── Error Card Renderer ──────────────────────────────────────────────────────
+// ── Quiet Muted Error Line ───────────────────────────────────────────────────
 function appendErrorCard(err, originalQuery, replaceTarget = null) {
   const stream = document.getElementById("chat-stream");
   if (!stream) return;
@@ -777,17 +987,18 @@ function appendErrorCard(err, originalQuery, replaceTarget = null) {
   card.className = "error-card";
   card.setAttribute("role", "alert");
   card.innerHTML = `
-    <div>${escapeHtml(message)}</div>
-    <div class="error-actions">
-      ${showSignIn ? `<button type="button" class="btn btn-primary err-signin-btn">${escapeHtml(t("signIn"))}</button>` : ""}
-      ${showRetry ? `<button type="button" class="btn err-retry-btn">${escapeHtml(t("retryBtn"))}</button>` : ""}
-    </div>
+    <span>${escapeHtml(message)}</span>
+    <span class="error-actions">
+      ${showSignIn ? `<button type="button" class="text-action-btn err-signin-btn">${escapeHtml(t("signIn"))}</button>` : ""}
+      ${showRetry ? `<button type="button" class="text-action-btn err-retry-btn">${escapeHtml(t("retryBtn"))}</button>` : ""}
+    </span>
   `;
 
   card.querySelector(".err-signin-btn")?.addEventListener("click", () => {
     if (typeof showLoginStep === "function") showLoginStep();
   });
   card.querySelector(".err-retry-btn")?.addEventListener("click", () => {
+    checkBackendHealth();
     processAIQuery(originalQuery, card);
   });
 
@@ -820,32 +1031,20 @@ function appendParsedAIMessage(markdownText, sources, replaceTarget = null) {
   const sourcesHtml = buildSourcesHtml(sources);
 
   card.innerHTML = `
-    <div class="answer-card-header">
-      <span class="model-badge">${escapeHtml(t("modelBadge"))}</span>
-      <div class="answer-actions">
-        <button type="button" class="btn speak-btn">
-          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-          </svg>
-          <span class="speak-btn-label">${escapeHtml(t("listenBtn"))}</span>
-        </button>
-        <button type="button" class="btn copy-btn">
-          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
-            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
-          </svg>
-          <span class="copy-btn-label">${escapeHtml(t("copyBtn"))}</span>
-        </button>
-      </div>
-    </div>
-
     <div class="answer-body">
       ${formattedHtml}
     </div>
-
     ${sourcesHtml}
+    <div class="answer-actions">
+      <button type="button" class="action-icon-btn speak-btn">
+        <span aria-hidden="true">🔊</span>
+        <span class="speak-btn-label">${escapeHtml(t("listenBtn"))}</span>
+      </button>
+      <button type="button" class="action-icon-btn copy-btn">
+        <span aria-hidden="true">⧉</span>
+        <span class="copy-btn-label">${escapeHtml(t("copyBtn"))}</span>
+      </button>
+    </div>
   `;
 
   const speakBtn = card.querySelector(".speak-btn");
@@ -880,12 +1079,7 @@ function buildSourcesHtml(sources) {
 
   return `
     <div class="sources-box">
-      <div class="section-heading">
-        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
-        </svg>
-        <span>${escapeHtml(t("secSources"))}</span>
-      </div>
+      <div class="section-heading">${escapeHtml(t("secSources"))}</div>
       <div class="source-list">${chips}</div>
     </div>
   `;
@@ -911,65 +1105,51 @@ function hasChemicalAdvice(text) {
   );
 }
 
-// ── XSS-Safe Markdown & Plain-Section Parser ─────────────────────────────────
+// ── XSS-Safe Markdown & Muted-Label Section Parser ───────────────────────────
 function parseMarkdownAgronomy(md) {
   if (!md) return "";
 
-  // Escape HTML first to prevent XSS before inserting trusted section markup
+  // Escape HTML first to prevent XSS before inserting section markup
   let out = escapeHtml(md);
 
-  const iconCheck =
-    '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>';
-  const iconSteps =
-    '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>';
-  const iconWarn =
-    '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
-  const iconBook =
-    '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>';
-
-  // Match both ### headings and **Section:** headers emitted by prompt_builder.py
   out = out.replace(
     /(?:###\s*|\*\*)(Direct Answer|Immediate Action|Answer|सीधा जवाब):?\*{0,2}/gi,
-    `<div class="section-heading">${iconCheck}<span>${escapeHtml(t("secAnswer"))}</span></div>`
+    `<div class="section-heading">${escapeHtml(t("secAnswer"))}</div>`
   );
 
   out = out.replace(
     /(?:###\s*|\*\*)(Recommended Action|What To Do|Protocol Steps|Action Protocol|Steps|क्या करें):?\*{0,2}/gi,
-    `<div class="section-heading">${iconSteps}<span>${escapeHtml(t("secWhatToDo"))}</span></div>`
+    `<div class="section-heading">${escapeHtml(t("secWhatToDo"))}</div>`
   );
 
   out = out.replace(
     /(?:###\s*|\*\*)(Why This Matters|Agro Reasoning|Reasoning|Scientific Context):?\*{0,2}/gi,
-    `<div class="section-heading">${iconSteps}<span>Why This Matters</span></div>`
+    `<div class="section-heading">Why This Matters</div>`
   );
 
   out = out.replace(
     /(?:###\s*|\*\*)(Important Caution|Caution|Precaution|Safety\s+(?:&amp;|&)\s+Compliance|सावधानी):?\*{0,2}/gi,
-    `<div class="section-heading">${iconWarn}<span>${escapeHtml(t("secCaution"))}</span></div>`
+    `<div class="section-heading caution-heading" style="color:#fbbf24;">${escapeHtml(t("secCaution"))}</div>`
   );
 
   out = out.replace(
     /(?:###\s*|\*\*)(Sources Used|Sources|स्रोत):?\*{0,2}/gi,
-    `<div class="section-heading">${iconBook}<span>${escapeHtml(t("secSources"))}</span></div>`
+    `<div class="section-heading">${escapeHtml(t("secSources"))}</div>`
   );
 
-  // Bold inline text
   out = out.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
-
-  // Bullet and numbered lines wrapped safely
+  out = out.replace(/\*([^*\n]+)\*/g, "<em>$1</em>");
+  out = out.replace(/^\s*---+\s*$/gim, '<hr class="section-rule" />');
   out = out.replace(/^\s*-\s+(.*)$/gim, '<div class="section-body">• $1</div>');
   out = out.replace(/^\s*(\d+)\.\s+(.*)$/gim, '<div class="section-body"><strong>$1.</strong> $2</div>');
-
-  // Paragraph spacing
   out = out.replace(/\n\n+/g, '<div style="height:8px"></div>');
   out = out.replace(/\n/g, "<br/>");
 
-  // Always show a clear KVK verification caution box when chemical/fertiliser advice appears
   let kvkBox = "";
   if (hasChemicalAdvice(md)) {
     kvkBox = `
       <div class="caution-box">
-        <div class="section-heading">${iconWarn}<span>${escapeHtml(t("secCaution"))}</span></div>
+        <div class="section-heading">${escapeHtml(t("secCaution"))}</div>
         <div class="section-body">${escapeHtml(t("kvkCautionNote"))}</div>
       </div>
     `;
@@ -978,7 +1158,7 @@ function parseMarkdownAgronomy(md) {
   return `<div class="section-body">${out}</div>${kvkBox}`;
 }
 
-// ── Real Chat History in localStorage ────────────────────────────────────────
+// ── Real Chat History in localStorage (Sidebar Accordion) ────────────────────
 function loadChatHistory() {
   try {
     const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
@@ -994,6 +1174,10 @@ function saveChatHistoryList(items) {
     localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(items.slice(0, MAX_HISTORY_ITEMS)));
   } catch (_) {}
   renderHistoryBadge();
+  const drawer = document.getElementById("history-modal");
+  if (drawer && !drawer.classList.contains("hidden")) {
+    renderHistoryModal();
+  }
 }
 
 function saveChatHistoryItem(entry) {
@@ -1020,14 +1204,29 @@ function renderHistoryBadge() {
   badge.textContent = count > 0 ? `(${count})` : "";
 }
 
+function toggleHistoryDrawer() {
+  const drawer = document.getElementById("history-modal");
+  const btn = document.getElementById("btn-open-history");
+  if (!drawer) return;
+  const opening = drawer.classList.contains("hidden");
+  if (opening) {
+    renderHistoryModal();
+    drawer.classList.remove("hidden");
+  } else {
+    drawer.classList.add("hidden");
+  }
+  if (btn) btn.setAttribute("aria-expanded", String(opening));
+}
+
 function openHistoryModal() {
   renderHistoryModal();
   document.getElementById("history-modal")?.classList.remove("hidden");
-  document.getElementById("btn-close-history")?.focus();
+  document.getElementById("btn-open-history")?.setAttribute("aria-expanded", "true");
 }
 
 function closeHistoryModal() {
   document.getElementById("history-modal")?.classList.add("hidden");
+  document.getElementById("btn-open-history")?.setAttribute("aria-expanded", "false");
 }
 
 function renderHistoryModal() {
@@ -1041,6 +1240,7 @@ function renderHistoryModal() {
   if (items.length === 0) {
     actionsBar?.classList.add("hidden");
     const emptyMsg = document.createElement("p");
+    emptyMsg.className = "history-empty-note";
     emptyMsg.textContent = t("historyEmpty");
     listEl.appendChild(emptyMsg);
     return;
@@ -1056,8 +1256,10 @@ function renderHistoryModal() {
     openBtn.type = "button";
     openBtn.className = "history-open-btn";
     openBtn.textContent = item.question || "";
+    const dateLabel = formatHistoryDate(item.timestamp);
+    if (dateLabel) openBtn.title = `${item.question || ""} (${dateLabel})`;
     openBtn.addEventListener("click", () => {
-      closeHistoryModal();
+      closeMobileDrawer();
       ensureStreamVisible();
       const stream = document.getElementById("chat-stream");
       if (stream) stream.innerHTML = "";
@@ -1065,24 +1267,15 @@ function renderHistoryModal() {
       appendParsedAIMessage(item.answer || "", item.sources || []);
     });
 
-    const metaRow = document.createElement("div");
-    metaRow.className = "history-meta-row";
-
-    const dateSpan = document.createElement("span");
-    dateSpan.textContent = formatHistoryDate(item.timestamp);
-
     const delBtn = document.createElement("button");
     delBtn.type = "button";
-    delBtn.className = "btn btn-danger";
+    delBtn.className = "history-del-btn";
     delBtn.setAttribute("aria-label", `${t("deleteItem")}: ${item.question || ""}`);
-    delBtn.textContent = t("deleteItem");
+    delBtn.textContent = "✕";
     delBtn.addEventListener("click", () => deleteChatHistoryItem(item.id));
 
-    metaRow.appendChild(dateSpan);
-    metaRow.appendChild(delBtn);
-
     card.appendChild(openBtn);
-    card.appendChild(metaRow);
+    card.appendChild(delBtn);
     listEl.appendChild(card);
   });
 }
@@ -1109,7 +1302,6 @@ function speakText(text, btnElement) {
     return;
   }
 
-  // Stop if tapping the already-active Listen button
   if (activeSpeakButton && activeSpeakButton === btnElement && window.speechSynthesis.speaking) {
     window.speechSynthesis.cancel();
     resetSpeakButton(activeSpeakButton);

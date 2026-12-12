@@ -172,6 +172,7 @@ function setupAuthStateListener() {
 
 function updateAuthUI() {
   const authBtnLabel = document.getElementById("auth-btn-label");
+  const avatarEl = document.getElementById("user-avatar");
   const signoutBtn = document.getElementById("btn-signout");
   const banner = document.getElementById("auth-required-banner");
   const greeting = document.getElementById("user-greeting");
@@ -180,6 +181,7 @@ function updateAuthUI() {
   if (currentUser && currentUserProfile) {
     const firstName = (currentUserProfile.name || "Farmer").split(" ")[0];
     if (authBtnLabel) authBtnLabel.textContent = firstName;
+    if (avatarEl) avatarEl.textContent = firstName.charAt(0).toUpperCase() || "F";
     if (signoutBtn) signoutBtn.classList.remove("hidden");
     if (banner) banner.classList.add("hidden");
     if (greeting) {
@@ -192,6 +194,10 @@ function updateAuthUI() {
     if (authBtnLabel) {
       authBtnLabel.textContent = typeof t === "function" ? t("completeProfileBtn") : "Profile";
     }
+    if (avatarEl) {
+      const hintName = (currentUser.displayName || currentUser.email || "U").trim();
+      avatarEl.textContent = hintName.charAt(0).toUpperCase() || "U";
+    }
     if (signoutBtn) signoutBtn.classList.remove("hidden");
     if (banner) banner.classList.add("hidden");
     if (greeting) greeting.classList.add("hidden");
@@ -199,11 +205,16 @@ function updateAuthUI() {
     if (authBtnLabel) {
       authBtnLabel.textContent = typeof t === "function" ? t("signIn") : "Sign In";
     }
+    if (avatarEl) avatarEl.textContent = "F";
     if (signoutBtn) signoutBtn.classList.add("hidden");
     if (greeting) greeting.classList.add("hidden");
     if (banner) {
       banner.classList.toggle("hidden", !requireAuth);
     }
+  }
+
+  if (typeof updateWelcomeGreeting === "function") {
+    updateWelcomeGreeting();
   }
 }
 

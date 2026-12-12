@@ -8,297 +8,229 @@
 </head>
 <body>
   <div id="app-shell" class="app-shell">
+    <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
 
-    <!-- Pinned Header (Always visible at top) -->
-    <header class="top-header">
-      <div class="header-row">
-        <a href="#top" id="brand-home-link" class="brand-link" aria-label="KrishiMitra AI">
-          <span class="brand-mark" aria-hidden="true">
-            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
-              <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
-            </svg>
-          </span>
-          <span>KrishiMitra AI</span>
+    <!-- Collapsible Left Sidebar (Drawer on Mobile) -->
+    <aside id="sidebar" class="sidebar" aria-label="Navigation and settings">
+      <div class="sidebar-top">
+        <a href="#top" id="brand-home-link" class="brand-wordmark" aria-label="KrishiMitra Home">
+          <span aria-hidden="true">🌿</span>
+          <span>KrishiMitra</span>
         </a>
+        <button type="button" id="btn-collapse-sidebar" class="icon-btn" aria-label="Collapse sidebar">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="18" height="18" x="3" y="3" rx="2" />
+            <path d="M9 3v18" />
+          </svg>
+        </button>
+      </div>
 
+      <nav class="sidebar-nav" aria-label="Primary actions">
+        <button type="button" id="newConsultationBtn" class="nav-row nav-row-primary">
+          <span aria-hidden="true">✎</span>
+          <span class="nav-row-label" data-i18n="newQuestion">New question</span>
+        </button>
+
+        <button type="button" id="btn-open-history" class="nav-row" aria-expanded="false" aria-controls="history-modal">
+          <span aria-hidden="true">◷</span>
+          <span class="nav-row-label" data-i18n="history">History</span>
+          <span id="history-count" class="nav-badge"></span>
+        </button>
+
+        <div id="history-modal" class="sidebar-history-panel hidden" role="region" aria-label="Saved questions">
+          <div id="history-actions-bar" class="hidden">
+            <button type="button" id="btn-clear-history" class="history-clear-btn" data-i18n="clearHistory">Delete all history</button>
+          </div>
+          <div id="history-list" class="history-list"></div>
+        </div>
+
+        <button type="button" id="btn-open-location" class="nav-row">
+          <span aria-hidden="true">📍</span>
+          <span id="location-btn-label" class="nav-row-label" data-i18n="setDistrict">Set district</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-bottom">
         <div class="lang-toggle" role="group" aria-label="Language selector">
           <button type="button" id="lang-btn-en" class="lang-btn is-active" data-lang="en" aria-pressed="true">English</button>
           <button type="button" id="lang-btn-hi" class="lang-btn" data-lang="hi" aria-pressed="false">हिंदी</button>
         </div>
-      </div>
 
-      <div class="header-actions">
-        <button type="button" id="btn-open-location" class="btn">
-          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-            <circle cx="12" cy="10" r="3" />
-          </svg>
-          <span id="location-btn-label" data-i18n="setDistrict">Set District</span>
-        </button>
-
-        <button type="button" id="btn-open-history" class="btn">
-          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-            <path d="M3 3v5h5" />
-            <path d="M12 7v5l4 2" />
-          </svg>
-          <span data-i18n="history">History</span>
-          <span id="history-count"></span>
-        </button>
-
-        <button type="button" id="newConsultationBtn" class="btn">
-          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="12" y1="5" x2="12" y2="19" />
-            <line x1="5" y1="12" x2="19" y2="12" />
-          </svg>
-          <span data-i18n="newQuestion">New Question</span>
-        </button>
-
-        <button type="button" id="btn-auth-action" class="btn">
-          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
-            <circle cx="12" cy="7" r="4" />
-          </svg>
-          <span id="auth-btn-label" data-i18n="signIn">Sign In</span>
-        </button>
-
-        <button type="button" id="btn-signout" class="btn hidden">
-          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-            <polyline points="16 17 21 12 16 7" />
-            <line x1="21" y1="12" x2="9" y2="12" />
-          </svg>
-          <span data-i18n="signOut">Sign Out</span>
-        </button>
-      </div>
-    </header>
-
-    <!-- Scrollable Middle Chat / Answer Stream (Only this area scrolls) -->
-    <main id="stream-scroll-area" class="stream-scroll-area">
-      <div class="status-bar">
-        <div class="status-pill">
-          <span id="backend-status-dot" class="status-dot" aria-hidden="true"></span>
-          <span id="backend-status-text">IBM Granite (granite-4-h-small) via watsonx.ai</span>
+        <div class="user-row">
+          <button type="button" id="btn-auth-action" class="user-account-btn">
+            <span id="user-avatar" class="user-avatar" aria-hidden="true">F</span>
+            <span id="auth-btn-label" class="nav-row-label" data-i18n="signIn">Sign In</span>
+          </button>
+          <button type="button" id="btn-signout" class="signout-btn hidden" data-i18n="signOut">Sign Out</button>
         </div>
-        <div id="user-greeting" class="hidden"></div>
+        <div id="user-greeting" class="hidden" aria-hidden="true"></div>
       </div>
+    </aside>
 
-      <!-- Shown only when backend REQUIRE_AUTH=true and user is not signed in -->
-      <div id="auth-required-banner" class="auth-banner hidden" role="status">
-        <span data-i18n="authBannerText">Sign in with Google or email to ask questions and save your farm location.</span>
-        <button type="button" id="btn-banner-signin" class="btn btn-primary">
-          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
-            <polyline points="10 17 15 12 10 7" />
-            <line x1="15" y1="12" x2="3" y2="12" />
-          </svg>
-          <span data-i18n="signIn">Sign In</span>
-        </button>
-      </div>
-
-      <!-- Empty State (Welcome text inside scrollable stream) -->
-      <section id="welcome-state" class="welcome-state" aria-labelledby="welcome-heading">
-        <h1 id="welcome-heading" class="welcome-heading" data-i18n="askHeading">Ask your farming question</h1>
-        <p class="welcome-sub" data-i18n="welcomeSub">Get practical help on crop diseases, fertilisers, soil care, and local India weather.</p>
-      </section>
-
-      <!-- Active Messages Stream -->
-      <section id="chat-stream" class="chat-stream hidden" aria-live="polite" aria-label="Chat responses"></section>
-    </main>
-
-    <!-- Bottom Pinned Dock: 4 Quick Topics + Small Disclaimer + Composer -->
-    <section id="composer-dock" class="composer-dock" aria-label="Question composer">
-
-      <!-- 4 Quick Topic Buttons in one row (horizontally scrollable on mobile, hidden after first question) -->
-      <div id="quick-topics" class="quick-topics" aria-label="Quick farming topics">
-        <button type="button" class="topic-btn" data-topic="disease">
-          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 22c4.97 0 9-4.03 9-9-4.97 0-9 4.03-9 9Z" />
-            <path d="M3 13c0 4.97 4.03 9 9 9 0-4.97-4.03-9-9-9Z" />
-            <path d="M12 2v11" />
-          </svg>
-          <span data-i18n="topicDisease">Crop Disease</span>
-        </button>
-
-        <button type="button" class="topic-btn" data-topic="fertilizer">
-          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M7 20h10" />
-            <path d="M10 20c5.5-2.5.8-6.4 3-10" />
-            <path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8Z" />
-            <path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2Z" />
-          </svg>
-          <span data-i18n="topicFertiliser">Fertiliser</span>
-        </button>
-
-        <button type="button" class="topic-btn" data-topic="weather">
-          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" />
-            <path d="M16 14v6" />
-            <path d="M8 14v6" />
-            <path d="M12 16v6" />
-          </svg>
-          <span data-i18n="topicWeather">Weather</span>
-        </button>
-
-        <button type="button" class="topic-btn" data-topic="mandi">
-          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M6 3h12" />
-            <path d="M6 8h12" />
-            <path d="m6 13 8.5 8" />
-            <path d="M6 13h3" />
-            <path d="M9 13c6.667 0 6.667-10 0-10" />
-          </svg>
-          <span data-i18n="topicMandi">Mandi Price</span>
-        </button>
-      </div>
-
-      <!-- Small disclaimer line above the composer -->
-      <p id="composer-disclaimer" class="composer-disclaimer" data-i18n="footerNote">
-        IBM Granite (granite-4-h-small) via watsonx.ai · Verify chemical or fertiliser dosages with your local KVK.
-      </p>
-
-      <div id="voiceStatus" class="voice-status hidden" role="status" aria-live="polite"></div>
-
-      <div class="composer-input-row">
-        <label for="agroQueryInput" class="sr-only" data-i18n="askHeading">Ask your farming question</label>
-        <textarea
-          id="agroQueryInput"
-          class="query-textarea"
-          rows="3"
-          maxlength="500"
-          placeholder="Type your farming question here..."
-        ></textarea>
-
-        <button
-          type="button"
-          id="micBtn"
-          class="mic-btn"
-          aria-pressed="false"
-        >
-          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
-            <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-            <line x1="12" y1="19" x2="12" y2="22" />
-          </svg>
-          <span id="micBtnLabel" data-i18n="speak">Speak</span>
-        </button>
-      </div>
-
-      <div class="composer-meta">
-        <span id="keyboardHint" class="keyboard-hint" data-i18n="keyboardHint">Press Enter to send · Shift+Enter for new line</span>
-        <span id="charCount" aria-live="polite">0 / 500</span>
-      </div>
-
-      <button type="button" id="askBtn" class="btn btn-primary btn-full">
+    <!-- Main Centered Area -->
+    <div class="main-area">
+      <button type="button" id="btn-expand-sidebar" class="icon-btn desktop-expand-btn" aria-label="Open sidebar">
         <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="22" y1="2" x2="11" y2="13" />
-          <polygon points="22 2 15 22 11 13 2 9 22 2" />
+          <rect width="18" height="18" x="3" y="3" rx="2" />
+          <path d="M9 3v18" />
         </svg>
-        <span data-i18n="askButton">Ask KrishiMitra</span>
       </button>
-    </section>
-  </div>
 
-  <!-- =========================================================================
-       SAVED CHAT HISTORY MODAL (localStorage)
-  ========================================================================== -->
-  <div id="history-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="history-modal-title">
-    <div class="modal-panel">
-      <div class="modal-header">
-        <h2 id="history-modal-title" class="modal-title" data-i18n="historyTitle">Saved Questions</h2>
-        <button type="button" id="btn-close-history" class="btn">
-          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="18" y1="6" x2="6" y2="18" />
-            <line x1="6" y1="6" x2="18" y2="18" />
-          </svg>
-          <span data-i18n="close">Close</span>
+      <!-- Mobile-only minimal menu button -->
+      <div class="mobile-topbar">
+        <button type="button" id="btn-mobile-menu" class="icon-btn" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar">
+          <span aria-hidden="true">☰</span>
         </button>
       </div>
 
-      <div id="history-actions-bar" class="hidden">
-        <button type="button" id="btn-clear-history" class="btn btn-danger btn-full">
-          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="3 6 5 6 21 6" />
-            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-          </svg>
-          <span data-i18n="clearHistory">Delete All History</span>
-        </button>
-      </div>
+      <div class="main-stage">
+        <main id="stream-scroll-area" class="stream-scroll-area">
+          <!-- Shown only when backend REQUIRE_AUTH=true and user is signed out -->
+          <div id="auth-required-banner" class="auth-banner hidden" role="status">
+            <span data-i18n="authBannerText">Sign in to ask questions and save your farm district.</span>
+            <button type="button" id="btn-banner-signin" class="inline-link-btn" data-i18n="signIn">Sign In</button>
+          </div>
 
-      <div id="history-list" class="history-list"></div>
+          <!-- Welcome State -->
+          <section id="welcome-state" class="welcome-state" aria-labelledby="welcome-greeting-heading">
+            <h1 id="welcome-greeting-heading" class="welcome-greeting">Namaste, Farmer. Ask anything.</h1>
+            <p id="welcome-heading" class="sr-only" data-i18n="askHeading">Ask your farming question</p>
+          </section>
+
+          <!-- Chat Messages Stream -->
+          <section id="chat-stream" class="chat-stream hidden" aria-live="polite" aria-label="Conversation"></section>
+        </main>
+
+        <!-- Pill Composer (Centered in Welcome State, Pinned at Bottom in Chat State) -->
+        <section id="composer-dock" class="composer-dock" aria-label="Question composer">
+          <div id="topics-menu" class="topics-menu hidden" role="menu" aria-label="Farming topics">
+            <button type="button" class="topic-btn" role="menuitem" data-topic="disease">
+              <span aria-hidden="true">🌿</span>
+              <span data-i18n="topicDisease">Crop Disease</span>
+            </button>
+            <button type="button" class="topic-btn" role="menuitem" data-topic="fertilizer">
+              <span aria-hidden="true">🧪</span>
+              <span data-i18n="topicFertiliser">Fertiliser</span>
+            </button>
+            <button type="button" class="topic-btn" role="menuitem" data-topic="weather">
+              <span aria-hidden="true">🌦️</span>
+              <span data-i18n="topicWeather">Weather</span>
+            </button>
+            <button type="button" class="topic-btn" role="menuitem" data-topic="mandi">
+              <span aria-hidden="true">🏪</span>
+              <span data-i18n="topicMandi">Mandi Price</span>
+            </button>
+          </div>
+
+          <div class="composer-pill">
+            <button type="button" id="btn-topics-menu" class="plus-btn" aria-label="Choose a topic" aria-expanded="false" aria-controls="topics-menu">
+              <span aria-hidden="true">＋</span>
+            </button>
+
+            <label for="agroQueryInput" class="sr-only" data-i18n="askHeading">Ask your farming question</label>
+            <textarea
+              id="agroQueryInput"
+              class="query-textarea"
+              rows="1"
+              maxlength="500"
+              placeholder="Type your farming question…"
+            ></textarea>
+
+            <button type="button" id="micBtn" class="mic-btn" aria-label="Speak your question" aria-pressed="false">
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                <line x1="12" y1="19" x2="12" y2="22" />
+              </svg>
+              <span id="micBtnLabel" class="sr-only" data-i18n="speak">Speak</span>
+            </button>
+
+            <button type="button" id="askBtn" class="send-btn" aria-label="Send question" disabled>
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="19" x2="12" y2="5" />
+                <polyline points="5 12 12 5 19 12" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="composer-subline">
+            <span id="backend-status-pill" class="status-pill hidden" role="status" aria-live="polite">
+              <span id="backend-status-dot" class="status-dot" aria-hidden="true"></span>
+              <span id="backend-status-text">Waking up…</span>
+            </span>
+            <span id="voiceStatus" class="status-pill hidden" role="status" aria-live="polite"></span>
+            <span id="charCount" class="sr-only" aria-live="polite">0 / 500</span>
+          </div>
+        </section>
+
+        <!-- Bottom Spacer: 4 Quiet Suggestions (Welcome Only) + Single Muted Line -->
+        <div class="main-bottom-spacer">
+          <div id="quick-topics" class="quick-topics" aria-label="Example farming questions">
+            <button type="button" class="suggestion-row" data-suggestion="disease">
+              <span aria-hidden="true">🌿</span>
+              <span class="suggestion-text" data-i18n="sugDisease">Yellow spots on tomato leaves — what to do?</span>
+            </button>
+            <button type="button" class="suggestion-row" data-suggestion="fertilizer">
+              <span aria-hidden="true">🧪</span>
+              <span class="suggestion-text" data-i18n="sugFertiliser">How much urea for one bigha of paddy?</span>
+            </button>
+            <button type="button" class="suggestion-row" data-suggestion="weather">
+              <span aria-hidden="true">🌦️</span>
+              <span id="sug-weather-text" class="suggestion-text">Will it rain in my district this week?</span>
+            </button>
+            <button type="button" class="suggestion-row" data-suggestion="mandi">
+              <span aria-hidden="true">🏪</span>
+              <span class="suggestion-text" data-i18n="sugMandi">Today's paddy price near me?</span>
+            </button>
+          </div>
+
+          <p id="composer-disclaimer" class="composer-disclaimer" data-i18n="footerNote">
+            IBM Granite (granite-4-h-small) via watsonx.ai · Verify chemical dosages with your local KVK
+          </p>
+        </div>
+      </div>
     </div>
   </div>
 
-  <!-- =========================================================================
-       DISTRICT / LOCATION PICKER MODAL (Works with or without Sign In)
-  ========================================================================== -->
+  <!-- District Picker Modal -->
   <div id="location-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="location-modal-title">
     <div class="modal-panel">
       <div class="modal-header">
         <h2 id="location-modal-title" class="modal-title" data-i18n="locationModalTitle">Set Your District</h2>
-        <button type="button" id="btn-close-location" class="btn">
-          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="18" y1="6" x2="6" y2="18" />
-            <line x1="6" y1="6" x2="18" y2="18" />
-          </svg>
-          <span data-i18n="close">Close</span>
-        </button>
+        <button type="button" id="btn-close-location" class="btn" data-i18n="close">Close</button>
       </div>
-
-      <p data-i18n="locationModalDesc">Your district is sent with weather questions to fetch real local forecasts for India.</p>
+      <p class="modal-desc" data-i18n="locationModalDesc">Your district is sent with weather questions for local India forecasts.</p>
 
       <div class="form-group">
         <label for="loc-state" class="form-label" data-i18n="stateLabel">State</label>
-        <select id="loc-state" class="form-select">
-          <option value="">Select your state</option>
-        </select>
+        <select id="loc-state" class="form-select"><option value="">Select your state</option></select>
       </div>
-
       <div class="form-group">
         <label for="loc-district" class="form-label" data-i18n="districtLabel">District</label>
-        <select id="loc-district" class="form-select" disabled>
-          <option value="">Select your district</option>
-        </select>
+        <select id="loc-district" class="form-select" disabled><option value="">Select your district</option></select>
       </div>
-
       <div class="form-group">
         <label for="loc-custom" class="form-label" data-i18n="customLocationLabel">Or type your town / district name</label>
-        <input id="loc-custom" type="text" maxlength="100" class="form-input" placeholder="e.g. Chittoor, Andhra Pradesh" />
+        <input id="loc-custom" type="text" maxlength="100" class="form-input" placeholder="e.g. Agartala, Tripura" />
       </div>
 
-      <div class="error-actions">
-        <button type="button" id="btn-save-location" class="btn btn-primary" style="flex:1">
-          <span data-i18n="saveDistrict">Save District</span>
-        </button>
-        <button type="button" id="btn-clear-location" class="btn">
-          <span data-i18n="clear">Clear</span>
-        </button>
+      <div class="error-actions" style="display:flex;gap:8px;">
+        <button type="button" id="btn-save-location" class="btn btn-primary" style="flex:1;" data-i18n="saveDistrict">Save District</button>
+        <button type="button" id="btn-clear-location" class="btn" data-i18n="clear">Clear</button>
       </div>
     </div>
   </div>
 
-  <!-- =========================================================================
-       AUTH & ONBOARDING MODAL
-  ========================================================================== -->
+  <!-- Auth & Onboarding Modal -->
   <div id="auth-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
     <div class="modal-panel">
-
-      <!-- Step 1: Google + Email/Password Sign In -->
       <div id="auth-step-credentials">
         <div class="modal-header">
           <h2 id="auth-modal-title" class="modal-title" data-i18n="authSignInTitle">Sign In to KrishiMitra</h2>
-          <button type="button" id="btn-close-auth" class="btn">
-            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
-            <span data-i18n="close">Close</span>
-          </button>
+          <button type="button" id="btn-close-auth" class="btn" data-i18n="close">Close</button>
         </div>
 
-        <p id="auth-modal-subtitle" data-i18n="authBannerText">Sign in with Google or email to ask questions and save your farm location.</p>
-
+        <p class="modal-desc" data-i18n="authBannerText">Sign in to ask questions and save your farm district.</p>
         <div id="auth-error-message" class="msg-error hidden" role="alert"></div>
         <div id="auth-success-message" class="msg-success hidden" role="status"></div>
 
@@ -319,21 +251,16 @@
             <label for="auth-email" class="form-label" data-i18n="emailLabel">Email address</label>
             <input type="email" id="auth-email" required autocomplete="email" class="form-input" placeholder="farmer@example.com" />
           </div>
-
           <div class="form-group">
             <label for="auth-password" class="form-label" data-i18n="passwordLabel">Password</label>
             <input type="password" id="auth-password" required minlength="6" autocomplete="current-password" class="form-input" placeholder="At least 6 characters" />
           </div>
-
-          <div class="error-actions">
-            <button type="button" id="btn-toggle-password" class="btn">
+          <div style="display:flex;gap:8px;">
+            <button type="button" id="btn-toggle-password" class="btn" style="flex:1;">
               <span id="password-toggle-label" data-i18n="showPassword">Show Password</span>
             </button>
-            <button type="button" id="auth-forgot-link" class="btn">
-              <span data-i18n="forgotPassword">Forgot Password</span>
-            </button>
+            <button type="button" id="auth-forgot-link" class="btn" style="flex:1;" data-i18n="forgotPassword">Forgot Password</button>
           </div>
-
           <button id="btn-email-auth" type="submit" class="btn btn-primary btn-full" style="margin-top:12px;">
             <span id="btn-email-auth-text" data-i18n="signIn">Sign In</span>
           </button>
@@ -341,45 +268,33 @@
 
         <div class="divider-line">
           <span id="auth-toggle-prompt" data-i18n="noAccountPrompt">Don't have an account?</span>
-          <button type="button" id="auth-toggle-btn" class="btn" style="margin-left:6px;">
-            <span data-i18n="signUp">Sign Up</span>
-          </button>
+          <button type="button" id="auth-toggle-btn" class="text-action-btn" data-i18n="signUp">Sign Up</button>
         </div>
       </div>
 
-      <!-- Step 2: Farmer Profile Onboarding -->
       <div id="auth-step-onboarding" class="hidden">
         <div class="modal-header">
           <h2 class="modal-title" data-i18n="completeProfileTitle">Complete Your Profile</h2>
         </div>
-        <p data-i18n="completeProfileDesc">Save your district so weather forecasts match your farm.</p>
-
+        <p class="modal-desc" data-i18n="completeProfileDesc">Save your district so weather forecasts match your farm.</p>
         <div id="onboard-error-message" class="msg-error hidden" role="alert"></div>
 
         <div class="form-group">
           <label for="onboard-name" class="form-label" data-i18n="fullNameLabel">Full Name *</label>
           <input type="text" id="onboard-name" class="form-input" placeholder="e.g. Rajesh Patel" />
         </div>
-
         <div class="form-group">
           <label for="onboard-age" class="form-label" data-i18n="ageLabel">Age *</label>
           <input type="number" id="onboard-age" min="13" max="120" class="form-input" placeholder="e.g. 35" />
         </div>
-
         <div class="form-group">
           <label for="onboard-state" class="form-label" data-i18n="stateLabel">State *</label>
-          <select id="onboard-state" class="form-select">
-            <option value="">Select your state</option>
-          </select>
+          <select id="onboard-state" class="form-select"><option value="">Select your state</option></select>
         </div>
-
         <div class="form-group">
           <label for="onboard-district" class="form-label" data-i18n="districtLabel">District *</label>
-          <select id="onboard-district" disabled class="form-select">
-            <option value="">Select your district</option>
-          </select>
+          <select id="onboard-district" disabled class="form-select"><option value="">Select your district</option></select>
         </div>
-
         <div class="form-group">
           <label for="onboard-language" class="form-label" data-i18n="preferredLanguageLabel">Preferred Language</label>
           <select id="onboard-language" class="form-select">
@@ -387,17 +302,12 @@
             <option value="hi">हिंदी (Hindi)</option>
           </select>
         </div>
-
         <div class="checkbox-row">
           <input type="checkbox" id="onboard-terms" />
           <label for="onboard-terms" data-i18n="termsLabel">I understand that chemical and fertiliser advice must be verified with my local KVK or agriculture officer before field use.</label>
         </div>
-
-        <button id="btn-complete-onboarding" type="button" class="btn btn-primary btn-full">
-          <span data-i18n="saveProfile">Save & Continue</span>
-        </button>
+        <button id="btn-complete-onboarding" type="button" class="btn btn-primary btn-full" data-i18n="saveProfile">Save & Continue</button>
       </div>
-
     </div>
   </div>
 
