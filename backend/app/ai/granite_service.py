@@ -72,7 +72,7 @@ class GraniteService:
             settings.IBM_GRANITE_MODEL_ID,
         )
 
-    def generate(self, prompt: str, max_new_tokens: int = 800) -> str:
+    def generate(self, prompt: str, max_new_tokens: int = 1200) -> str:
         """Send *prompt* to IBM Granite and return the generated text.
 
         Args:

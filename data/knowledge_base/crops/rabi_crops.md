@@ -1,81 +1,38 @@
-# Rabi Season Crop Guide
+# Rabi Crops Guide
+> Source: Dept of Agriculture, Tripura, ICAR-IISS (2026), ICAR-NBSS&LUP (2022), ICAR-IIWM & IMD Agromet
+> Source URL: https://agri.tripura.gov.in/package-and-practices
+> Last updated: December 2026
+> Region: Tripura / Northeast India (plus national Wheat irrigation advisories)
+> Also called: Rabi Fasal, Boro Dhan, Gehun, Sarson, Masoor, Chana, Aloo (रबी फसल, बोरो धान, गेहूँ, सरसों, मसूर, चना, आलू)
 
-> **Source:** KrishiMitra AI Knowledge Base — Agricultural Reference Document  
-> **Domain:** Crop Recommendations
+## Rabi Season — Climate and Crops in Tripura
+Per Dept of Agriculture, Tripura (`https://agri.tripura.gov.in/climate-tripura`), Rabi spans **Oct–March** (winter 5.2–26.9°C; ~200 mm winter rain per *Soils-NE*, `https://icar-nbsslup.org.in/`):
+- **Cereals:** Boro Paddy, Rabi Maize, Wheat (irrigated pockets).
+- **Oilseeds:** Rape & Mustard (सरसों/तोरिया), Rabi Groundnut, Linseed.
+- **Pulses:** Lentil (मसूर), Pea, Bengal Gram (चना), Blackgram, Rajmash.
 
----
+## Rabi Boro Paddy (बोरो धान) — Winter Rice in Tripura
+Raised in winter nurseries (Nov–Dec) on saturated lowlands or irrigated plots (`https://agri.tripura.gov.in/package-and-practices`):
+- **Varieties:** *ICAR NEH NICRA-Boro Dhan 1 (TRC 2016-14)* and *Naveen*.
+- **Nutrients:** Apply ICAR-IISS (2026) baseline **50 : 30 : 20 kg/ha** per Soil Health Card (`https://soilhealth.dac.gov.in/`); use AWD. Verify seed/spray rates with KVK.
 
-## What is the Rabi Season?
+## Rabi Mustard and Toria (सरसों) — Rice-Fallow Practices
+Sown after *Aman* paddy harvest (mid-Oct to Nov) on residual moisture (`https://agri.tripura.gov.in/package-and-practices`):
+- **Sowing & Water:** Line-sow for uniform stands; give one light pre-flowering irrigation only if dry.
+- **Weather Rule (`https://imdagrimet.gov.in/`):** Avoid irrigation before rain or in dense fog when aphids/blight flare. Verify variety and spray dose with KVK.
 
-The Rabi season runs from **October/November to March/April** in India. Crops are sown after the monsoon rains retreat and are harvested before summer heat intensifies. Rabi crops require cool temperatures during growth and moderate water availability (mostly irrigation-dependent).
+## Rabi Pulses (Lentil, Gram, Pea, Rajmash) — Rice Fallows
+ICAR-IISS (`https://iiss.res.in/downloads/2026/GFR_Rice_Wheat_maize_Sugarcane.pdf`) promotes pulses in rice fallows:
+- **Seed & Acidity:** Coat seed with *Trichoderma* first, *Rhizobium* + PSB last in shade. Apply Soil Health Card furrow lime where `pH < 5.5` so nodulation works, keep drains open, and confirm micronutrients/fungicides with KVK.
 
----
+## Rabi Wheat (Gehun / गेहूँ) — Critical Irrigation Schedule
+Per IMD Agromet (`https://imdagrimet.gov.in/`) & ICAR-IIWM (`https://iiwm.res.in/`), wheat needs 4–6 irrigations:
+- **1. Crown Root Initiation (20–25 DAS):** Most critical — prioritise here if water is limited.
+- **2. Tillering (~40–45 DAS)** & **3. Jointing (~60–65 DAS)**
+- **4. Flowering (~80–85 DAS)** & **5. Milk/Dough (~100–110 DAS)**
+- **Caution:** Skip watering before rain; check rust fungicides with KVK.
 
-## Major Rabi Crops
-
-### 1. Wheat
-- **Suitable Soil:** Well-drained loamy or clayey-loam; pH 6.0–7.5
-- **Sowing Time:** October–November (timely sown); November (late sown)
-- **Harvest Time:** March–April
-- **Water Requirement:** 4–5 irrigations; critical stages — crown root initiation (21 days), tillering, jointing, flowering, grain filling
-- **Key States:** Punjab, Haryana, Uttar Pradesh, Madhya Pradesh, Rajasthan
-- **Notes:** Timely sowing (October 25–November 15) gives maximum yield. Late sowing reduces yield by 1–1.5% per day after November 25.
-
-### 2. Mustard (Rapeseed)
-- **Suitable Soil:** Sandy loam to loam; pH 6.5–7.5; tolerates slight salinity
-- **Sowing Time:** October–November
-- **Harvest Time:** February–March
-- **Water Requirement:** 2–3 irrigations; drought-tolerant once established
-- **Key States:** Rajasthan, Uttar Pradesh, Haryana, Madhya Pradesh, West Bengal
-- **Notes:** Do not irrigate at flowering stage (causes shattering). Apply sulphur fertiliser at 20–30 kg/ha for better oil content.
-
-### 3. Chickpea (Gram / Chana)
-- **Suitable Soil:** Well-drained loamy or sandy-loam; pH 6.0–8.0; tolerates low fertility
-- **Sowing Time:** October–November
-- **Harvest Time:** February–March
-- **Water Requirement:** 1–2 irrigations only; excess moisture causes disease
-- **Key States:** Madhya Pradesh, Maharashtra, Rajasthan, Uttar Pradesh, Andhra Pradesh
-- **Notes:** Chickpea is a legume — it fixes atmospheric nitrogen. Do not apply excess nitrogen fertiliser. Pre-sowing seed inoculation with *Mesorhizobium ciceri* is recommended.
-
-### 4. Lentil (Masoor)
-- **Suitable Soil:** Loamy to clay-loam; pH 6.0–8.0
-- **Sowing Time:** October–November
-- **Harvest Time:** March
-- **Water Requirement:** 1–2 light irrigations; rain-fed cultivation possible in medium-rainfall areas
-- **Key States:** Madhya Pradesh, Uttar Pradesh, Bihar, West Bengal
-- **Notes:** Lentil is susceptible to rust disease in humid conditions. Avoid overhead irrigation during pod formation.
-
-### 5. Potato
-- **Suitable Soil:** Sandy loam or loam with good drainage; pH 5.5–6.5; rich in organic matter
-- **Sowing Time:** October–November (plains); February–March (hills)
-- **Harvest Time:** January–February (plains)
-- **Water Requirement:** 4–5 irrigations; critical at tuber initiation and bulking stage
-- **Key States:** Uttar Pradesh, West Bengal, Bihar, Punjab, Gujarat
-- **Notes:** Potato is susceptible to late blight (*Phytophthora infestans*). Monitor closely during cool, humid weather. Early harvest if late blight pressure is high.
-
-### 6. Barley
-- **Suitable Soil:** Light loamy to sandy-loam; tolerates saline-alkaline conditions better than wheat
-- **Sowing Time:** October–November
-- **Harvest Time:** March–April
-- **Water Requirement:** 2–3 irrigations; more drought-tolerant than wheat
-- **Key States:** Rajasthan, Uttar Pradesh, Himachal Pradesh, Uttarakhand
-- **Notes:** Barley is suitable for salt-affected and low-fertility soils where wheat fails.
-
----
-
-## Season-Wise Selection Summary
-
-| Crop | Soil Type | Irrigations | Special Notes |
-|------|-----------|-------------|---------------|
-| Wheat | Loamy/Clayey-loam | 4–5 | Timely sowing critical |
-| Mustard | Sandy loam | 2–3 | Avoid irrigation at flowering |
-| Chickpea | Sandy-loam | 1–2 | Legume — N-fixing |
-| Lentil | Loam/Clay-loam | 1–2 | Rust-susceptible |
-| Potato | Sandy loam | 4–5 | Late blight risk |
-| Barley | Light loamy | 2–3 | Salt/drought tolerant |
-
----
-
-## Advisory Note
-
-Variety selection matters as much as crop selection. Always use certified seeds from state seed corporations or trusted agrodealer. Contact your local Krishi Vigyan Kendra (KVK) for variety recommendations specific to your district.
+## Rabi Potato (Aloo / आलू) — Cool-Season Late Blight Care
+Per IMD Agromet (`https://imdagrimet.gov.in/cropAdvisory_3.php`) & ICAR-NRIIPM (`https://nriipm.res.in/`):
+- **Late Blight (*Phytophthora infestans*):** Cool, misty weather (>80–85% RH) spreads greasy lesions and underside mould fast.
+- **Control & Caution:** Plant certified tubers, keep ridge drainage open, track IMD alerts, and verify approved preventive/curative fungicides and PHI with local KVK.

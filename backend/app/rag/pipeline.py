@@ -51,20 +51,25 @@ class RAGPipeline:
     # Public: ingestion
     # ------------------------------------------------------------------
 
-    def ingest_directory(self, directory: str | Path) -> int:
+    def ingest_directory(self, directory: str | Path, reset: bool = False) -> int:
         """Load, chunk, embed, and store all documents in *directory*.
 
         This method is idempotent — running it multiple times on the same
         directory will upsert (not duplicate) chunks because ChromaDB uses
-        the chunk_id as the primary key.
+        the chunk_id as the primary key. Pass ``reset=True`` after editing or
+        deleting files so stale chunks are removed first.
 
         Args:
             directory: Path to the knowledge-base root directory.
+            reset: If True, delete and recreate the collection before ingesting.
 
         Returns:
             Number of chunks successfully ingested.
         """
-        logger.info("Starting ingestion from directory: %s", directory)
+        logger.info("Starting ingestion from directory: %s (reset=%s)", directory, reset)
+
+        if reset:
+            self._vector_store.reset_collection()
 
         # Step 1: Load raw documents from disk
         documents = load_documents_from_directory(directory)

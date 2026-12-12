@@ -1,106 +1,32 @@
-# Organic Fertilisers and Soil Amendments Guide
+# Organic Fertilisers Guide
+> Source: ICAR-IISS (2026 GFR, Ch. 6 INM) & National Centre for Organic and Natural Farming (NCONF)
+> Source URL: https://iiss.res.in/downloads/2026/GFR_Rice_Wheat_maize_Sugarcane.pdf
+> Last updated: December 2026 (ICAR-IISS publication: 2026)
+> Region: All India, with Tripura / Northeast India INM Notes
+> Also called: Jaivik Khad, Gobar Khad, Vermicompost, Hari Khad, Jivanu Khad (जैविक खाद, गोबर खाद, वर्मीकम्पोस्ट, हरी खाद)
 
-> **Source:** KrishiMitra AI Knowledge Base — Agricultural Reference Document  
-> **Domain:** Fertiliser Guidance
+## Organic Fertilisers — Integrated Nutrient Management (INM)
+Per ICAR-IISS (2026, `iiss.res.in`) & NCONF (`https://pgsindia-ncof.gov.in/`), pairing well-decomposed manures and biofertilisers with soil-test NPK builds soil carbon, buffers pH, boosts microbes, and reduces chemical purchases. Tripura runs Central MOVCD-NER (`https://agri.tripura.gov.in/programmes-schemes`); verify local cluster programmes with KVK.
 
----
+## Organic Fertilisers — FYM, Enriched Compost, and Poultry Manure
+From ICAR-IISS (2026, Table 6.1):
+- **Well-decomposed FYM (~0.5% N, 0.2% P2O5, 0.5% K2O):** **5 t/ha** gives ~25 kg N, 10 P2O5, 25 K2O; **10 t/ha** gives ~50 N, 20 P2O5, 50 K2O (~30–35% N available first season). Apply 2–3 weeks before sowing; never use fresh dung.
+- **Phosphocompost / Enriched Compost (2–5 t/ha):** ~30–50 N, 20–40 P2O5, 20–30 K2O.
+- **Poultry Manure (2 t/ha):** ~40–50 N, 20–30 P2O5, 20–25 K2O.
 
-## Why Use Organic Fertilisers?
+## Organic Fertilisers — Vermicompost and Green Manure
+From ICAR-IISS (2026, Table 6.1 & Chapter 6):
+- **Vermicompost (~1.4–1.6% N, 0.6–0.7% P2O5, 0.6–0.7% K2O):** **2.5 t/ha** supplies ~35–40 kg N, 15–18 P2O5, 15–18 K2O (substitutes ~25–30% chemical NPK in cereals); **5 t/ha** gives ~70–80 N, 30–35 P2O5, 30–35 K2O.
+- **Green Manure (*Dhaincha*):** Incorporating 45-day crop before paddy adds ~50–80 N, 10–15 P2O5, 30–40 K2O kg/ha.
 
-Chemical fertilisers supply nutrients quickly but can degrade soil structure over time. Organic fertilisers:
-- Improve soil structure (tilth), water retention, and aeration
-- Feed beneficial soil microorganisms
-- Provide slow-release nutrition over weeks to months
-- Reduce dependency on purchased inputs over time
-- Are safer for groundwater and soil biology
+## Organic Fertilisers — Biofertilisers (जीवाणु खाद)
+From ICAR-IISS (2026) and NCONF (`https://pgsindia-ncof.gov.in/`):
+- **N-Fixers:** *Rhizobium* (pulses/oilseeds), *Azospirillum* (paddy), *Azotobacter* (wheat/maize/vegetables).
+- **P/K/Water Helpers:** PSB unlocks fixed soil P (vital in acidic Tripura soils); KMB releases K; VAM aids upland rice P uptake.
+- **Caution:** Never mix live microbes with fungicides or chemical fertilisers; check doses with KVK.
 
-Many successful farmers combine organic and chemical fertilisers (Integrated Nutrient Management) to get the best of both.
-
----
-
-## 1. Farm Yard Manure (FYM)
-
-- **What it is:** Composted mixture of cattle dung, urine, straw, and barn waste
-- **Nutrient Content (approx.):** N: 0.5–1.5%, P: 0.2–0.8%, K: 0.5–1.8%
-- **Application Rate:** 10–15 tonnes/ha for most crops
-- **When to Apply:** 3–4 weeks before sowing; incorporate into top 15–20 cm of soil
-- **Benefits:** Improves soil water retention in sandy soils; improves drainage in clayey soils
-- **Tips:**
-  - Use well-decomposed FYM only — fresh dung can burn roots and introduce pathogens
-  - Well-composted FYM is dark, crumbly, and odour-free
-
----
-
-## 2. Vermicompost
-
-- **What it is:** Compost produced by earthworms (*Eisenia fetida* or *Lumbricus rubellus*) breaking down organic matter
-- **Nutrient Content (approx.):** N: 1.5–3.0%, P: 1.0–2.5%, K: 0.5–1.5%
-- **Additional Benefits:** Contains plant growth hormones, beneficial microbes, and humic acids
-- **Application Rate:** 2–5 tonnes/ha; or 200–500 g per plant as root zone application
-- **When to Apply:** At sowing time (basal) or as top dressing
-- **Tips:**
-  - Higher nutrient density than FYM — smaller quantities needed
-  - Excellent for vegetables, nursery seedlings, and high-value crops
-  - Can be made on-farm with agricultural waste; low investment
-
----
-
-## 3. Green Manure
-
-- **What it is:** Growing a fast-growing legume or nitrogen-fixing crop and ploughing it back into the soil while still green
-- **Common Green Manure Crops:** Dhaincha (*Sesbania bispinosa*), Sunhemp (*Crotalaria juncea*), Cowpea, Cluster bean
-- **Nitrogen Fixed:** 80–150 kg N/ha depending on biomass
-- **When to Incorporate:** At 6–8 weeks of growth, just before flowering (maximum biomass and N content)
-- **Benefits:**
-  - Free nitrogen from the atmosphere
-  - Improves soil organic matter
-  - Suppresses weeds
-  - Adds root biomass that improves soil structure
-- **Best Use:** In the gap before the next main crop (e.g. grow dhaincha for 45 days before paddy transplanting)
-
----
-
-## 4. Compost (Aerobic/Nadep Method)
-
-- **What it is:** Aerobically decomposed mixture of crop residues, animal waste, and soil
-- **Nadep Method:** Brick tank compost using 65–70% crop residue, 20% cattle dung, 10% soil
-- **Decomposition Time:** 90–120 days
-- **Nutrient Content (approx.):** N: 0.8–1.5%, P: 0.4–1.0%, K: 0.8–1.5%
-- **Application Rate:** 5–10 tonnes/ha
-- **Tips:**
-  - Turn the heap every 15–20 days for faster decomposition
-  - Compost is ready when dark brown, crumbly, and earthy-smelling
-
----
-
-## 5. Biofertilisers
-
-Biofertilisers are microbial preparations that help plants access nutrients from soil and atmosphere.
-
-| Biofertiliser | Crop | Function |
-|--------------|------|----------|
-| *Rhizobium* | Legumes (soybean, groundnut, chickpea) | Fixes atmospheric N in root nodules |
-| *Azospirillum* | Cereals (rice, wheat, maize) | Associates with roots; fixes N; produces growth hormones |
-| *Azotobacter* | Cereals, vegetables | Free-living N-fixer; produces growth hormones |
-| PSB (Phosphate Solubilising Bacteria) | All crops | Makes insoluble P in soil available to plants |
-| *Trichoderma viride/harzianum* | All crops | Suppresses soil-borne fungal diseases; promotes root growth |
-
-**How to apply:** Coat seeds with biofertiliser slurry (200 g per 10 kg seed) before sowing. Store in cool, shaded conditions. Do not mix biofertilisers with chemical fungicides or fertilisers during seed treatment.
-
----
-
-## Integrated Nutrient Management (INM) Strategy
-
-For best results, combine organic and chemical inputs:
-
-1. Apply FYM or compost as basal dose (10 t/ha)
-2. Reduce chemical N by 25–30% where good quality organic input is used
-3. Use biofertiliser seed treatment
-4. Apply chemical N as split top-dressings based on crop growth
-5. Monitor for micronutrient deficiencies — organic matter improves micronutrient availability
-
----
-
-## Advisory Note
-
-Organic fertilisers are safe and beneficial, but they require planning ahead (composting takes time; green manuring occupies land). Start with FYM or vermicompost and gradually build toward full INM. Contact your local Krishi Vigyan Kendra (KVK) for locally available organic input sources and state subsidy schemes.
+## Organic Fertilisers — Chemical Savings via INM (ICAR-IISS 2026)
+Indicative chemical reductions (ICAR-IISS 2026, p. 19):
+- **Rice (FYM 5 t/ha + *Azospirillum* + PSB):** saves ~20–35 N, 5–10 P2O5, 10–20 K2O kg/ha.
+- **Wheat / Maize (FYM 5 t/ha + *Azotobacter* + PSB):** saves ~15–30 N, 5–10 P2O5, 10–15 K2O kg/ha.
+- **Pulses (*Rhizobium* + PSB + Vermicompost 2 t/ha):** adds ~20–40 N, saves 8–15 P2O5, 5–10 K2O. Verify with Soil Health Card and KVK.

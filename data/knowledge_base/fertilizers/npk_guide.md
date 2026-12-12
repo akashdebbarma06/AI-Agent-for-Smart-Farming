@@ -1,89 +1,30 @@
-# NPK Fertiliser Guide for Farmers
+# NPK Fertiliser Guide
+> Source: ICAR-Indian Institute of Soil Science (ICAR-IISS, Bhopal, 2026 GFR) & Soil Health Card Portal
+> Source URL: https://iiss.res.in/downloads/2026/GFR_Rice_Wheat_maize_Sugarcane.pdf
+> Last updated: December 2026 (ICAR-IISS publication: 2026)
+> Region: All India, with District-wise Tripura Recommendations
+> Also called: NPK Khad, Urvarak, Urea, DAP, Potash, SSP, MOP (एनपीके खाद, उर्वरक, यूरिया, डीएपी, पोटाश)
 
-> **Source:** KrishiMitra AI Knowledge Base — Agricultural Reference Document  
-> **Domain:** Fertiliser Guidance
+## NPK Fertiliser — Roles of Nitrogen, Phosphorus, and Potassium
+- **Nitrogen (N — Urea/DAP):** Drives leafy growth; excess urea attracts pests and causes lodging.
+- **Phosphorus (P — DAP/SSP):** Aids roots and grain set; acidic Tripura soils lock P unless limed.
+- **Potassium (K — MOP):** Strengthens stems and stress tolerance; ICAR-IISS (2026) reports 92% of districts under-apply K2O.
+- **Caution:** Confirm field doses via Soil Health Card (`https://soilhealth.dac.gov.in/`) and KVK.
 
----
+## NPK Fertiliser — STCR Targeted-Yield Approach (ICAR-IISS 2026)
+In 2026, ICAR-IISS Bhopal (`https://iiss.res.in/downloads/2026/GFR_Rice_Wheat_maize_Sugarcane.pdf`) revised district General Fertilizer Recommendations (GFR) using STCR equations and 2023–25 Soil Health Card data:
+- Compared with 1980s blanket doses, 77% of district–crops needed less N, 82% less P, and 66% less K.
+- **Caveat:** District GFR never supersedes a plot Soil Health Card.
 
-## Introduction
+## NPK Fertiliser — Tripura District Rice Dose (ICAR-IISS 2026)
+From ICAR-IISS (2026, Annexure 1, PDF p. 66):
+- **All 8 Tripura Districts (Dhalai, Gomati, Khowai, North/South/West Tripura, Sepahijala, Unakoti):** Rice dose is **50 kg N : 30 kg P2O5 : 20 kg K2O per ha** (down from 80:40:40).
+- **INM Saving:** FYM @ 5 t/ha + *Azospirillum* + PSB cuts ~20–35 N, 5–10 P2O5, 10–20 K2O kg/ha. Confirm *kani*/acre bag weights with KVK.
 
-NPK stands for **Nitrogen (N)**, **Phosphorus (P)**, and **Potassium (K)** — the three primary macronutrients that all crops need in significant quantities for healthy growth. Understanding what each nutrient does and when to apply it is fundamental to good farming practice.
+## NPK Fertiliser — Timing, Weather Rule, and Acid Soils
+Follow ICAR-IISS (2026) and IMD Agromet (`https://imdagrimet.gov.in/`) rules:
+- **Timing:** Apply full P2O5 and K2O at planting (basal); split Urea across basal, active tillering, and panicle initiation on moist soil to curb monsoon leaching.
+- **Weather & Acid Soils:** Delay urea if heavy rain is forecast within 24 hours; apply SHC-recommended lime before basal P in Tripura acid soils. Confirm with KVK.
 
-**⚠️ Safety Note:** All fertiliser rates mentioned here are general reference values. Actual dose should be based on your soil test results and the specific variety you are growing. Always consult your local Agriculture Extension Officer or Krishi Vigyan Kendra (KVK) before finalising your fertiliser plan.
-
----
-
-## The Big Three: What N, P, K Do
-
-| Nutrient | Role in Plant | Deficiency Symptom |
-|----------|--------------|-------------------|
-| **N (Nitrogen)** | Leaf and stem growth; chlorophyll production; protein synthesis | Pale yellow/green leaves starting from older leaves; stunted growth |
-| **P (Phosphorus)** | Root development; early plant establishment; flowering and seed formation | Purple/reddish discolouration on undersides of leaves; slow root development |
-| **K (Potassium)** | Disease resistance; water regulation; grain and fruit quality; stem strength | Brown scorching at leaf margins; weak stems; poor fruit quality |
-
----
-
-## Common Fertiliser Types and Their NPK Content
-
-| Fertiliser | N% | P₂O₅% | K₂O% | Notes |
-|-----------|-----|--------|------|-------|
-| Urea | 46 | 0 | 0 | Highest nitrogen content; volatile — apply in moist soil |
-| DAP (Di-Ammonium Phosphate) | 18 | 46 | 0 | Excellent basal fertiliser for P + N together |
-| SSP (Single Super Phosphate) | 0 | 16 | 0 | Also supplies 11% sulphur |
-| MOP (Muriate of Potash) | 0 | 0 | 60 | Most common K source |
-| SOP (Sulphate of Potash) | 0 | 0 | 50 | Contains 18% sulphur; preferred for chloride-sensitive crops |
-| NPK 12:32:16 | 12 | 32 | 16 | Complex fertiliser; easy application |
-| NPK 10:26:26 | 10 | 26 | 26 | Higher K; suitable for fruiting crops |
-
----
-
-## General Application Principles
-
-### Basal Application (Before/At Sowing)
-- Apply the **full dose of P and K** and **one-third to half the N** as a basal dose
-- Incorporate into soil before or at the time of sowing
-- DAP or SSP is commonly used at this stage
-
-### Top Dressing (After Crop Establishment)
-- Apply the **remaining N** in one or two split doses
-- First top-dressing: 30–35 days after sowing (at active tillering/vegetative growth)
-- Second top-dressing: 50–60 days after sowing (at flowering/panicle initiation) — if required
-- Use **urea** for N top-dressing; apply in moist soil to reduce volatilisation
-
-### Why Split Applications?
-- Nitrogen is highly mobile in soil and leaches easily
-- Split application improves use efficiency and reduces nitrogen loss
-- Avoids salt stress from single heavy dose
-
----
-
-## Crop-Specific Reference Doses (General)
-
-> Note: These are approximate average values. District-specific recommendations from your state agriculture department should be preferred.
-
-| Crop | N (kg/ha) | P₂O₅ (kg/ha) | K₂O (kg/ha) |
-|------|-----------|--------------|-------------|
-| Paddy (irrigated) | 100–120 | 50–60 | 40–50 |
-| Wheat | 100–120 | 50–60 | 40 |
-| Maize | 120–150 | 60–75 | 50–60 |
-| Cotton | 100–150 | 50–75 | 50–75 |
-| Soybean | 20–25 (starter only) | 60–80 | 30–40 |
-| Potato | 150–200 | 100–120 | 100–150 |
-| Tomato | 100–150 | 60–80 | 60–80 |
-| Onion | 80–100 | 60–75 | 50–60 |
-
----
-
-## Fertiliser Application Tips
-
-1. **Never apply fertiliser to dry soil** — always apply when soil has moisture or before irrigation
-2. **Avoid applying on leaves** (broadcast) — causes burning (especially urea); incorporate immediately
-3. **Do not mix DAP and urea directly** — apply separately or as compound fertiliser
-4. **Store fertilisers in dry, cool conditions** — prevent caking and hygroscopic absorption
-5. **Use calibrated equipment** — measure correctly, do not estimate by eye
-
----
-
-## Advisory Note
-
-Fertiliser recommendations change based on soil health, crop variety, previous crop residue, and irrigation system. A **soil test every 2–3 years** is the most reliable guide. The general doses above are starting reference points only — not prescriptions. Excessive fertiliser use does not increase yield beyond a point and causes soil acidification, groundwater pollution, and crop damage. **Always use fertiliser based on need, not habit.**
+## NPK Fertiliser — Vegetables and Pulses Pending District GFR
+The ICAR-IISS (2026) publication covers Rice, Wheat, Maize, and Sugarcane (and lists Tripura only for Rice). District-level NPK doses for Tripura vegetables (tomato, potato, onion), oilseeds, and pulses should be verified directly on your **Soil Health Card** (`https://soilhealth.dac.gov.in/`) or **Tripura Package of Practices** (`https://agri.tripura.gov.in/package-and-practices`) with your local KVK.
