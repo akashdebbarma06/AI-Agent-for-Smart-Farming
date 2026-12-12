@@ -37,6 +37,30 @@ const INDIAN_STATES_DISTRICTS = {
 };
 
 const GUEST_LOCATION_KEY = "km_guest_location";
+const LAST_USER_HINT_KEY = "km_last_first_name";
+
+function saveLastUserHint(name) {
+  try {
+    const first = String(name || "").trim().split(/\s+/)[0];
+    if (first) {
+      localStorage.setItem(LAST_USER_HINT_KEY, first);
+    }
+  } catch (_) {}
+}
+
+function getCachedFirstName() {
+  try {
+    return localStorage.getItem(LAST_USER_HINT_KEY) || "";
+  } catch (_) {
+    return "";
+  }
+}
+
+function clearLastUserHint() {
+  try {
+    localStorage.removeItem(LAST_USER_HINT_KEY);
+  } catch (_) {}
+}
 
 document.addEventListener("DOMContentLoaded", async () => {
   populateStateSelect("onboard-state");
@@ -130,16 +154,23 @@ function setupAuthStateListener() {
     if (!user) {
       currentUser = null;
       currentUserProfile = null;
+      clearLastUserHint();
       updateAuthUI();
       if (typeof syncLocationUI === "function") syncLocationUI();
       return;
     }
 
     currentUser = user;
+    if (user.displayName) {
+      saveLastUserHint(user.displayName);
+    }
     const cached = localStorage.getItem(`km_profile_${user.uid}`);
     if (cached) {
       try {
         currentUserProfile = JSON.parse(cached);
+        if (currentUserProfile && currentUserProfile.name) {
+          saveLastUserHint(currentUserProfile.name);
+        }
         applyUserProfileToUI();
         updateAuthUI();
         return;
@@ -156,6 +187,9 @@ function setupAuthStateListener() {
         if (profileDoc && profileDoc.exists) {
           currentUserProfile = profileDoc.data();
           localStorage.setItem(`km_profile_${user.uid}`, JSON.stringify(currentUserProfile));
+          if (currentUserProfile && currentUserProfile.name) {
+            saveLastUserHint(currentUserProfile.name);
+          }
           applyUserProfileToUI();
           updateAuthUI();
           return;
@@ -175,21 +209,16 @@ function updateAuthUI() {
   const avatarEl = document.getElementById("user-avatar");
   const signoutBtn = document.getElementById("btn-signout");
   const banner = document.getElementById("auth-required-banner");
-  const greeting = document.getElementById("user-greeting");
   const requireAuth = Boolean(window.__REQUIRE_AUTH__);
+  const cachedFirst = getCachedFirstName();
 
   if (currentUser && currentUserProfile) {
     const firstName = (currentUserProfile.name || "Farmer").split(" ")[0];
+    saveLastUserHint(firstName);
     if (authBtnLabel) authBtnLabel.textContent = firstName;
     if (avatarEl) avatarEl.textContent = firstName.charAt(0).toUpperCase() || "F";
     if (signoutBtn) signoutBtn.classList.remove("hidden");
     if (banner) banner.classList.add("hidden");
-    if (greeting) {
-      greeting.textContent = currentUserProfile.district
-        ? `${firstName} · ${currentUserProfile.district}`
-        : firstName;
-      greeting.classList.remove("hidden");
-    }
   } else if (currentUser) {
     if (authBtnLabel) {
       authBtnLabel.textContent = typeof t === "function" ? t("completeProfileBtn") : "Profile";
@@ -200,14 +229,18 @@ function updateAuthUI() {
     }
     if (signoutBtn) signoutBtn.classList.remove("hidden");
     if (banner) banner.classList.add("hidden");
-    if (greeting) greeting.classList.add("hidden");
+  } else if (cachedFirst) {
+    // Avoid signed-out flash while Firebase restores the session on initial load
+    if (authBtnLabel) authBtnLabel.textContent = cachedFirst;
+    if (avatarEl) avatarEl.textContent = cachedFirst.charAt(0).toUpperCase() || "F";
+    if (signoutBtn) signoutBtn.classList.add("hidden");
+    if (banner) banner.classList.add("hidden");
   } else {
     if (authBtnLabel) {
       authBtnLabel.textContent = typeof t === "function" ? t("signIn") : "Sign In";
     }
     if (avatarEl) avatarEl.textContent = "F";
     if (signoutBtn) signoutBtn.classList.add("hidden");
-    if (greeting) greeting.classList.add("hidden");
     if (banner) {
       banner.classList.toggle("hidden", !requireAuth);
     }
@@ -486,6 +519,7 @@ async function handleOnboardingSubmit() {
   }
 
   currentUserProfile = profileData;
+  saveLastUserHint(profileData.name);
   applyUserProfileToUI();
   updateAuthUI();
   closeAuthModal();
@@ -501,6 +535,7 @@ async function handleLogout() {
   }
   currentUser = null;
   currentUserProfile = null;
+  clearLastUserHint();
   updateAuthUI();
   if (typeof syncLocationUI === "function") syncLocationUI();
 }

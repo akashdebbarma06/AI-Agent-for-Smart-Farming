@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import json
 import logging
-from typing import List
+from typing import List, Optional
 
 from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -103,6 +103,10 @@ class Settings(BaseSettings):
         default=False,
         description="Require a valid Firebase ID token on protected endpoints such as /api/v1/chat.",
     )
+    ENABLE_API_DOCS: Optional[bool] = Field(
+        default=None,
+        description="Expose /docs, /redoc, and /openapi.json. Defaults to enabled locally (REQUIRE_AUTH=false) and disabled in production (REQUIRE_AUTH=true).",
+    )
     RATE_LIMIT_REQUESTS: int = Field(
         default=20,
         ge=1,
@@ -180,6 +184,13 @@ class Settings(BaseSettings):
     # Convenience property — exposes the API key as a plain string
     # only when explicitly requested (avoids accidental logging)
     # ------------------------------------------------------------------
+
+    @property
+    def api_docs_enabled(self) -> bool:
+        """Return whether FastAPI interactive API docs should be mounted."""
+        if self.ENABLE_API_DOCS is not None:
+            return self.ENABLE_API_DOCS
+        return not self.REQUIRE_AUTH
 
     @property
     def watsonx_api_key_value(self) -> str:

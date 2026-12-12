@@ -789,6 +789,38 @@ button, input, textarea, select {
   margin: 12px 0;
 }
 
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 10px 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.md-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14.5px;
+  text-align: left;
+}
+
+.md-table th,
+.md-table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.md-table th {
+  background: var(--bg-surface);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.md-table tr:last-child td {
+  border-bottom: none;
+}
+
 .caution-section .section-heading,
 .caution-box .section-heading {
   color: var(--amber-text);
@@ -803,14 +835,19 @@ button, input, textarea, select {
 }
 
 .sources-box {
-  margin-top: 14px;
+  margin-top: 8px;
 }
 
 .source-list {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-top: 6px;
+}
+
+.sources-toggle-btn[aria-expanded="true"] {
+  background: var(--bg-surface);
+  color: var(--text);
+  border-color: var(--border);
 }
 
 .source-chip {

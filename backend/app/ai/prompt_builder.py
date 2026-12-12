@@ -17,7 +17,7 @@ Why a dedicated module?
 from __future__ import annotations
 
 import re
-from typing import List
+from typing import List, Optional
 
 from backend.app.models.chat import RetrievedDocument
 
@@ -70,6 +70,45 @@ _STRUCTURE_INSTRUCTION = """Format your response using EXACTLY this structure (u
 [Brief mention of which knowledge-base topics or documents informed this answer]
 """
 
+_FORMAT_INSTRUCTIONS = {
+    "simple": """Format your response as a SHORT, practical answer:
+
+**Direct Answer:**
+[2–4 clear, direct sentences answering the question from context]
+
+**Recommended Action:**
+[1–3 concise bullet steps only if practical action is needed — skip filler]
+""",
+    "dose": """Format your response using EXACTLY these sections:
+
+**Direct Answer:**
+[1–2 concise sentences summarizing the recommendation]
+
+**Dose Table:**
+[Markdown pipe table(s) `| Input / Crop Stage | Recommended Dose | Timing |` using ONLY verified rates from context — never invent doses]
+
+**Calculation & Schedule:**
+[Step-by-step calculation for the farmer's land unit (such as bigha, acre, or hectare if mentioned) and split application schedule]
+
+**Follow-up Questions:**
+[Ask 1–2 brief clarifying questions (e.g., crop stage, variety, or soil-test values) to tailor further advice]
+""",
+    "disease": """Format your response using EXACTLY these sections:
+
+**Cause:**
+[Likely pest, pathogen, or deficiency strictly from context]
+
+**How to Confirm:**
+[Visible field signs on leaves, stems, roots, or soil to verify before applying any chemical]
+
+**Recommended Steps:**
+[Immediate cultural/mechanical steps first, then safe IPM or chemical steps strictly from context]
+
+**Prevention:**
+[Crop rotation, field sanitation, drainage, or seed-care tips to prevent recurrence]
+""",
+}
+
 # -------------------------------------------------------------------------
 # Language instructions
 # -------------------------------------------------------------------------
@@ -87,6 +126,7 @@ def build_farming_prompt(
     question: str,
     retrieved_docs: List[RetrievedDocument],
     language: str = "en",
+    answer_format: Optional[str] = None,
 ) -> str:
     """Assemble the complete prompt for IBM Granite.
 
@@ -94,6 +134,7 @@ def build_farming_prompt(
         question: The farmer's original question.
         retrieved_docs: Knowledge-base chunks retrieved by the RAG pipeline.
         language: Response language code ('en' or 'hi').
+        answer_format: Optional intent-specific format ('simple', 'dose', 'disease').
 
     Returns:
         A complete prompt string ready to be sent to GraniteService.generate().
@@ -124,11 +165,15 @@ def build_farming_prompt(
     language_instruction = _LANGUAGE_INSTRUCTIONS.get(
         language, _LANGUAGE_INSTRUCTIONS["en"]
     )
+    structure_instruction = _FORMAT_INSTRUCTIONS.get(
+        (answer_format or "").strip().lower(),
+        _STRUCTURE_INSTRUCTION,
+    )
     safe_question = _escape_delimiter_tags(question)
 
     prompt = f"""{_SYSTEM_PERSONA}
 
-{_STRUCTURE_INSTRUCTION}
+{structure_instruction}
 
 {language_instruction}
 
